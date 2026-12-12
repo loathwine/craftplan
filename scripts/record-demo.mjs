@@ -10,7 +10,7 @@
 //   node scripts/record-demo.mjs --frames 5      # POC: capture just 5 frames
 
 import http from 'node:http';
-import { createReadStream, statSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { createReadStream, statSync, existsSync, mkdirSync, rmSync, writeFileSync, readFileSync, renameSync, symlinkSync } from 'node:fs';
 import { extname, resolve, join } from 'node:path';
 import { spawn } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
@@ -57,6 +57,10 @@ const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-'); // YY
 const defaultName = `montage-${stamp}${LABEL ? '-' + LABEL : ''}.mp4`;
 const OUT      = resolve(OUT_ARG || (ARCHIVE ? `recordings/archive/${defaultName}` : `recordings/${defaultName}`));
 const LATEST   = resolve('recordings/latest.mp4');
+// ffmpeg encodes here and the file is renamed into place when complete, so an
+// interrupted run can never leave a truncated mp4 that "skip if exists" batch
+// logic would treat as finished.
+const OUT_PART = OUT.replace(/(\.[^./]+)?$/, `.part-${process.pid}$1`);
 // Per-process FRAMES_DIR keeps parallel renders from clobbering each other's
 // frame_NNNNN.png files. Override with --frames-dir for debugging.
 const FRAMES_DIR = resolve(argv['frames-dir'] || `recordings/frames-${process.pid}`);
@@ -87,9 +91,13 @@ const STATIC_PORT = await new Promise((r) => staticServer.listen(0, () => r(stat
 // Forward shorts/orbit URL params from CLI flags. Any value not set gets
 // the recorder's default behaviour.
 const FORWARD_PARAMS = ['single', 'chunks', 'dur', 'orbitR', 'orbitH', 'camY', 'sweep', 'cx', 'cz', 'order', 'buildFrac', 'weather', 'cam', 'camStyle', 'promptText', 'faceAngleDeg', 'moonlight', 'fluids', 'winter'];
+// A single-build shot's camera move is timed by ?dur=, so --duration has to
+// reach the page too or the capture length and the shot length disagree.
+if (argv.single && argv.dur == null && ARG_DURATION != null) argv.dur = String(ARG_DURATION);
 const extraParams = FORWARD_PARAMS
-  .filter((k) => argv[k] != null && argv[k] !== true)
-  .map((k) => `${k}=${encodeURIComponent(argv[k])}`)
+  .filter((k) => argv[k] != null)
+  // Bare switches (`--winter`, `--moonlight`) mean "on"; the page tests === '1'.
+  .map((k) => `${k}=${encodeURIComponent(argv[k] === true ? '1' : argv[k])}`)
   .join('&');
 const PAGE_URL = `http://127.0.0.1:${STATIC_PORT}/?record=1&w=${WIDTH}&h=${HEIGHT}${extraParams ? '&' + extraParams : ''}`;
 console.log(`[rec] static: http://127.0.0.1:${STATIC_PORT}`);
@@ -100,7 +108,6 @@ mkdirSync(FRAMES_DIR, { recursive: true });
 mkdirSync(resolve(OUT, '..'), { recursive: true });
 
 // --- Spawn chromium ---------------------------------------------------------
-const CDP_PORT = 9222 + Math.floor(Math.random() * 1000);
 const profileDir = mkdtempSync(join(tmpdir(), 'craftplan-rec-'));
 // detached: true puts chromium (and every renderer/gpu/zygote it forks) in
 // its own process group, so a SIGKILL to -chrome.pid tears the whole tree
@@ -117,15 +124,24 @@ const chrome = spawn('chromium', [
   '--enable-unsafe-swiftshader',
   '--use-gl=angle', '--use-angle=swiftshader',
   `--window-size=${WIDTH},${HEIGHT}`,
-  `--remote-debugging-port=${CDP_PORT}`,
+  // Port 0 = let chromium pick a free port (read back from DevToolsActivePort
+  // below). A random fixed port occasionally collided with another browser's
+  // and the recorder attached to the wrong one ("No page target found").
+  '--remote-debugging-port=0',
   `--user-data-dir=${profileDir}`,
   PAGE_URL,
 ], { stdio: ['ignore', 'pipe', 'pipe'], detached: true });
 
 let chromeStderr = '';
 chrome.stderr.on('data', (d) => { chromeStderr += d.toString(); });
-chrome.on('exit', (code) => {
-  if (code !== 0 && code !== null) console.error(`[rec] chromium exited ${code}\n${chromeStderr.slice(-2000)}`);
+let captureDone = false;
+chrome.on('exit', (code, signal) => {
+  if (cleanedUp || captureDone) return;
+  // Chromium dying mid-render would otherwise leave a CDP call pending
+  // forever and stall the whole batch behind this process.
+  console.error(`[rec] chromium exited unexpectedly (${signal || code})\n${chromeStderr.slice(-2000)}`);
+  cleanup();
+  process.exit(1);
 });
 
 let cleanedUp = false;
@@ -139,12 +155,16 @@ function cleanup() {
   }
   try { staticServer.close(); } catch {}
   if (!KEEP) { try { rmSync(profileDir, { recursive: true, force: true }); } catch {} }
+  // Frames are only kept on request; a failed run must not leave ~150 MB behind.
+  if (!KEEP && !argv['frames-dir'] && !NO_MP4) { try { rmSync(FRAMES_DIR, { recursive: true, force: true }); } catch {} }
+  try { rmSync(OUT_PART, { force: true }); } catch {}
 }
 process.on('SIGINT',  () => { cleanup(); process.exit(130); });
 process.on('SIGTERM', () => { cleanup(); process.exit(143); });
 // If anything throws past the top-level try/await, still clean up before
 // crashing — otherwise the chromium tree would be orphaned.
 process.on('uncaughtException', (e) => { console.error('[rec] uncaught:', e); cleanup(); process.exit(1); });
+process.on('unhandledRejection', (e) => { console.error('[rec] failed:', e?.message || e); cleanup(); process.exit(1); });
 process.on('exit', cleanup);
 
 // --- Wait for CDP -----------------------------------------------------------
@@ -169,6 +189,17 @@ async function fetchJSON(url, retries = 100) {
 }
 
 console.log('[rec] waiting for chromium...');
+const CDP_PORT = await (async () => {
+  const portFile = join(profileDir, 'DevToolsActivePort');
+  for (let i = 0; i < 150; i++) {
+    try {
+      const port = parseInt(readFileSync(portFile, 'utf8').split('\n')[0]);
+      if (port > 0) return port;
+    } catch { /* not written yet */ }
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  throw new Error(`chromium never opened a DevTools port\n${chromeStderr.slice(-2000)}`);
+})();
 const version = await fetchJSON(`http://127.0.0.1:${CDP_PORT}/json/version`);
 console.log(`[rec] ${version.Browser}`);
 
@@ -202,15 +233,28 @@ ws.on('message', (data) => {
   }
 });
 
+const SEND_TIMEOUT_MS = 180000; // one software-rendered frame of a huge build can take a while
 function send(method, params = {}) {
   return new Promise((resolve, reject) => {
     const id = nextId++;
-    pending.set(id, { resolve, reject });
+    const timer = setTimeout(() => {
+      pending.delete(id);
+      reject(new Error(`CDP ${method} got no reply in ${SEND_TIMEOUT_MS / 1000}s`));
+    }, SEND_TIMEOUT_MS);
+    pending.set(id, {
+      resolve: (v) => { clearTimeout(timer); resolve(v); },
+      reject: (e) => { clearTimeout(timer); reject(e); },
+    });
     ws.send(JSON.stringify({ id, method, params }));
   });
 }
+ws.on('close', () => {
+  for (const p of pending.values()) p.reject(new Error('CDP connection closed'));
+  pending.clear();
+});
 
-await new Promise((r) => ws.once('open', r));
+await new Promise((r, rej) => { ws.once('open', r); ws.once('error', rej); });
+ws.on('error', (e) => console.error(`[rec] CDP socket error: ${e.message}`));
 
 await send('Runtime.enable');
 await send('Page.enable');
@@ -221,6 +265,7 @@ await send('Emulation.setDeviceMetricsOverride', {
 });
 
 // Capture console + errors from the page so we can debug
+let pageError = null;
 onEvents.push((msg) => {
   if (msg.method === 'Runtime.consoleAPICalled') {
     const args = msg.params.args.map(a => a.value ?? a.description).join(' ');
@@ -228,6 +273,7 @@ onEvents.push((msg) => {
   } else if (msg.method === 'Runtime.exceptionThrown') {
     const e = msg.params.exceptionDetails;
     console.error(`[page:error] ${e.text} ${e.exception?.description || ''}`);
+    pageError ??= `${e.text} ${e.exception?.description || ''}`.trim();
   }
 });
 
@@ -238,6 +284,11 @@ const readyStart = Date.now();
 while (true) {
   const r = await send('Runtime.evaluate', { expression: 'window.__demoReady === true', returnByValue: true });
   if (r.result?.value === true) break;
+  // An exception during setup (WebGL context creation, a missing plan file)
+  // means ready will never come — fail now instead of after the full timeout.
+  if (pageError) throw new Error(`page failed before ready: ${pageError}`);
+  const setupErr = await send('Runtime.evaluate', { expression: 'window.__demoError || null', returnByValue: true });
+  if (setupErr.result?.value) throw new Error(`page failed before ready: ${setupErr.result.value}`);
   if (Date.now() - readyStart > READY_TIMEOUT_MS) throw new Error('demo never signalled ready');
   await new Promise(r => setTimeout(r, 100));
 }
@@ -258,7 +309,13 @@ console.log(`[rec] ${FRAMES} frames at ${FPS}fps, ${WIDTH}x${HEIGHT} → ${OUT}`
 const t0 = Date.now();
 for (let f = 0; f < FRAMES; f++) {
   const t = ARG_START + f / FPS;
-  await send('Runtime.evaluate', { expression: `window.__demoFrame(${t})` });
+  // Exceptions come back in the result, not as a rejection — unchecked, a
+  // throwing frame function yields N identical frames and a "successful" mp4.
+  const fr = await send('Runtime.evaluate', { expression: `window.__demoFrame(${t})` });
+  if (fr.exceptionDetails) {
+    const d = fr.exceptionDetails;
+    throw new Error(`__demoFrame(${t}) threw: ${d.exception?.description || d.text}`);
+  }
   const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
   writeFileSync(join(FRAMES_DIR, `frame_${String(f).padStart(5, '0')}.png`), Buffer.from(shot.data, 'base64'));
   if (f % Math.max(1, Math.floor(FRAMES / 10)) === 0 || f === FRAMES - 1) {
@@ -267,6 +324,7 @@ for (let f = 0; f < FRAMES; f++) {
   }
 }
 console.log('\n[rec] capture done');
+captureDone = true;
 
 ws.close();
 
@@ -277,9 +335,13 @@ if (!NO_MP4) {
     '-y', '-framerate', String(FPS),
     '-i', join(FRAMES_DIR, 'frame_%05d.png'),
     '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18',
-    OUT,
+    OUT_PART,
   ], { stdio: ['ignore', 'inherit', 'inherit'] });
-  await new Promise((r, rej) => ff.on('exit', (c) => c === 0 ? r() : rej(new Error(`ffmpeg exited ${c}`))));
+  await new Promise((r, rej) => {
+    ff.on('error', rej);
+    ff.on('exit', (c, sig) => c === 0 ? r() : rej(new Error(`ffmpeg exited ${sig || c}`)));
+  });
+  renameSync(OUT_PART, OUT);
   // The PNGs are ~150 MB per 10s clip and useless once encoded (re-render to
   // regenerate). Keep them with --keep or an explicit --frames-dir.
   if (!KEEP && !argv['frames-dir']) rmSync(FRAMES_DIR, { recursive: true, force: true });
@@ -299,14 +361,16 @@ try {
 }
 
 cleanup();
-// Keep a stable 'latest.mp4' pointer so the same path always plays the
-// freshest cut. Past recordings stay around under their timestamped name.
-try {
-  if (existsSync(LATEST)) rmSync(LATEST);
-  // Symlink keeps it lightweight; fall back to copy if symlink fails.
-  try { (await import('node:fs')).symlinkSync(OUT, LATEST); }
-  catch { (await import('node:fs')).copyFileSync(OUT, LATEST); }
-} catch {}
+// Keep a stable 'latest.mp4' pointer for ad-hoc renders so the same path
+// always plays the freshest cut. Skipped for explicit --out (batch renders run
+// several recorders in parallel and would race on the link), and never falls
+// back to copying: writing through a stale link clobbered other recordings.
+if (!OUT_ARG && !NO_MP4) {
+  try {
+    rmSync(LATEST, { force: true });
+    symlinkSync(OUT, LATEST);
+    console.log(`[rec] latest -> ${LATEST}`);
+  } catch (e) { console.warn(`[rec] could not update latest.mp4: ${e.message}`); }
+}
 console.log(`[rec] done. ${OUT}`);
-console.log(`[rec] latest -> ${LATEST}`);
 process.exit(0);

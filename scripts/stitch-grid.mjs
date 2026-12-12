@@ -12,8 +12,8 @@
 // Cells are assigned reading order: top-left, top-right, bottom-left,
 // bottom-right.
 
-import { spawnSync } from 'node:child_process';
-import { writeFileSync, mkdtempSync } from 'node:fs';
+import { writeFileSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
+import { ffmpegTo } from './lib/ffmpeg.mjs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { resolve } from 'node:path';
@@ -36,6 +36,7 @@ const CLIPS = argv.clip.map(s => {
   if (!label || !file) { console.error(`bad --clip "${s}" (want "LABEL|file.mp4")`); process.exit(1); }
   return { label, file: resolve(file) };
 });
+for (const c of CLIPS) if (!existsSync(c.file)) { console.error(`missing clip: ${c.file}`); process.exit(1); }
 if (CLIPS.length !== 2 && CLIPS.length !== 4) { console.error('need exactly 2 or 4 --clip args'); process.exit(1); }
 const DURATION = parseFloat(argv.duration || '10');
 const OUT = resolve(argv.out || 'grid.mp4');
@@ -59,7 +60,8 @@ let graph = `${cells};${CLIPS.map((_, i) => `[c${i}]`).join('')}xstack=inputs=${
 graph += `;[grid]drawbox=x=0:y=${ch - 2}:w=${W}:h=4:color=black@0.85:t=fill` +
   (CLIPS.length === 4 ? `,drawbox=x=${cw - 2}:y=0:w=4:h=${H}:color=black@0.85:t=fill` : '') + `[sep]`;
 // Header via textfile= so apostrophes survive (drawtext's text='' can't hold them).
-const headerFile = join(mkdtempSync(join(tmpdir(), 'stitch-')), 'header.txt');
+const headerDir = HEADER ? mkdtempSync(join(tmpdir(), 'stitch-')) : null;
+const headerFile = HEADER ? join(headerDir, 'header.txt') : null;
 if (HEADER) writeFileSync(headerFile, HEADER);
 graph += HEADER
   ? `;[sep]drawtext=textfile='${headerFile}':fontsize=${headerFs}:fontcolor=yellow:borderw=5:bordercolor=black:x=(w-text_w)/2:y=${H / 2 - 34}[v]`
@@ -72,8 +74,8 @@ const args = [
   '-map', '[v]', '-an',
   '-c:v', 'libx264', '-preset', 'medium', '-crf', '19',
   '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
-  OUT,
 ];
 console.log(`[stitch-grid] ${CLIPS.length} cells @ ${cw}x${ch} → ${OUT}`);
-const r = spawnSync('ffmpeg', args, { stdio: 'inherit' });
-process.exit(r.status ?? 1);
+const code = ffmpegTo(OUT, args);
+if (headerDir) rmSync(headerDir, { recursive: true, force: true });
+process.exit(code);

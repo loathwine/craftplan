@@ -4,14 +4,14 @@
 //
 //   nix develop --command node scripts/qa-index.mjs
 
-import { readdirSync, writeFileSync, statSync } from 'node:fs';
+import { readdirSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PLANS = resolve(__dirname, '..', 'public/data/plans');
 
-const files = readdirSync(PLANS).filter(f => f.endsWith('.json') && f !== 'qa-index.json');
+const files = readdirSync(PLANS).filter(f => f.endsWith('.json') && f !== 'qa-index.json' && f !== 'viewer-index.json');
 const GRID = /^(.*)-4x-(haiku|sonnet|opus|fable)(-rot180)?\.json$/;
 
 const subjects = new Map(); // key -> { models: {model: {file, rot180}} }

@@ -90,8 +90,19 @@ knobs to sensible values for shorts.
 | `--camStyle <s>` | `?camStyle=` | `wide` | Only for `cam=multi`: `wide`, `low-up`, `overhead`. |
 | `--promptText <s>` | `?promptText=` | slug | Text after "I asked an AI to build" in the baked-in title card. |
 | `--width / --height` | `?w=/?h=` | 1280/720 | For Shorts pass `--width 1080 --height 1920`. |
+| `--moonlight 1` | `?moonlight=1` | off | Night scene with moonlight (what the newer Shorts use). |
+| `--winter 1` | `?winter=1` | off | Snow-covered ground and snow-capped trees. |
+| `--fluids 1` | `?fluids=1` | off | Simulate flowing WATER / LAVA. |
+| `--cx / --cz` | `?cx=/?cz=` | 128 | World X/Z of the build origin. |
 | `--fps <n>` | — | 30 | Output framerate. |
-| `--out <path>` | — | — | Output MP4 path. |
+| `--out <path>` | — | — | Output MP4 path. Written atomically (encoded to `*.part-<pid>.mp4`, renamed when complete). |
+| `--frames <n>` | — | all | Capture only the first n frames (quick proof). |
+| `--keep` / `--frames-dir <dir>` | — | — | Keep the PNG frames (deleted by default, also after a failed run). |
+
+Bare switches work too (`--winter` = `--winter 1`). The recorder exits
+non-zero — and leaves no output file — if the page throws during setup or in
+any frame, if Chromium dies, or if ffmpeg fails, so batch scripts can trust
+"the mp4 exists" to mean "the render finished".
 
 Note: the build animation resolves AIR carve-ops at compile time and
 animates only surviving solid blocks, so builds that carve their shape

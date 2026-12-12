@@ -1,7 +1,7 @@
 // Shared AI sandbox: builder primitives + Claude CLI wrapper.
 // Used by both the bot (chat builds) and the server (per-task structures).
-import vm from 'vm';
-import { spawn } from 'child_process';
+import { spawn, spawnSync } from 'child_process';
+import { fileURLToPath } from 'url';
 import { Block } from '../public/js/Textures.js';
 
 // Single source of truth: every block defined in Textures.js except BEDROCK
@@ -55,108 +55,45 @@ glowing eyes/energy → NEON_RED / NEON_BLUE / GLOWSTONE.
 
 Math is available. You can define local helper functions.`;
 
-export function makeSandbox(opts = {}) {
-  const maxBlocks = opts.maxBlocks ?? DEFAULT_MAX_BLOCKS;
-  const ops = [];
-  let hitLimit = false;
+const RUNNER = fileURLToPath(new URL('./sandbox-runner.mjs', import.meta.url));
 
-  const addBlock = (x, y, z, id) => {
-    if (hitLimit) return;
-    if (ops.length >= maxBlocks) { hitLimit = true; return; }
-    x = Math.round(x); y = Math.round(y); z = Math.round(z);
-    if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) return;
-    if (typeof id !== 'number') return;
-    ops.push({ x, y, z, block: id });
-  };
-
-  const api = {
-    ...BUILD_BLOCKS,
-
-    block: addBlock,
-
-    cube(x1, y1, z1, x2, y2, z2, id) {
-      const xa = Math.min(x1, x2), xb = Math.max(x1, x2);
-      const ya = Math.min(y1, y2), yb = Math.max(y1, y2);
-      const za = Math.min(z1, z2), zb = Math.max(z1, z2);
-      for (let x = xa; x <= xb; x++)
-        for (let y = ya; y <= yb; y++)
-          for (let z = za; z <= zb; z++) {
-            if (hitLimit) return;
-            addBlock(x, y, z, id);
-          }
-    },
-
-    hollowCube(x1, y1, z1, x2, y2, z2, id) {
-      const xa = Math.min(x1, x2), xb = Math.max(x1, x2);
-      const ya = Math.min(y1, y2), yb = Math.max(y1, y2);
-      const za = Math.min(z1, z2), zb = Math.max(z1, z2);
-      for (let x = xa; x <= xb; x++)
-        for (let y = ya; y <= yb; y++)
-          for (let z = za; z <= zb; z++)
-            if (x === xa || x === xb || y === ya || y === yb || z === za || z === zb)
-              addBlock(x, y, z, id);
-    },
-
-    sphere(cx, cy, cz, r, id) {
-      const ri = Math.ceil(r);
-      for (let dx = -ri; dx <= ri; dx++)
-        for (let dy = -ri; dy <= ri; dy++)
-          for (let dz = -ri; dz <= ri; dz++)
-            if (Math.sqrt(dx*dx + dy*dy + dz*dz) <= r + 0.25)
-              addBlock(cx + dx, cy + dy, cz + dz, id);
-    },
-
-    hollowSphere(cx, cy, cz, r, id) {
-      const ri = Math.ceil(r);
-      for (let dx = -ri; dx <= ri; dx++)
-        for (let dy = -ri; dy <= ri; dy++)
-          for (let dz = -ri; dz <= ri; dz++) {
-            const d = Math.sqrt(dx*dx + dy*dy + dz*dz);
-            if (d >= r - 0.75 && d <= r + 0.25)
-              addBlock(cx + dx, cy + dy, cz + dz, id);
-          }
-    },
-
-    cylinder(cx, cy, cz, r, h, id) {
-      const ri = Math.ceil(r);
-      for (let dy = 0; dy < h; dy++)
-        for (let dx = -ri; dx <= ri; dx++)
-          for (let dz = -ri; dz <= ri; dz++)
-            if (Math.sqrt(dx*dx + dz*dz) <= r + 0.25)
-              addBlock(cx + dx, cy + dy, cz + dz, id);
-    },
-
-    hollowCylinder(cx, cy, cz, r, h, id) {
-      const ri = Math.ceil(r);
-      for (let dy = 0; dy < h; dy++)
-        for (let dx = -ri; dx <= ri; dx++)
-          for (let dz = -ri; dz <= ri; dz++) {
-            const d = Math.sqrt(dx*dx + dz*dz);
-            if (d >= r - 0.75 && d <= r + 0.25)
-              addBlock(cx + dx, cy + dy, cz + dz, id);
-          }
-    },
-
-    disk(cx, cy, cz, r, id) {
-      const ri = Math.ceil(r);
-      for (let dx = -ri; dx <= ri; dx++)
-        for (let dz = -ri; dz <= ri; dz++)
-          if (Math.sqrt(dx*dx + dz*dz) <= r + 0.25)
-            addBlock(cx + dx, cy, cz + dz, id);
-    },
-
-    line(x1, y1, z1, x2, y2, z2, id) {
-      const steps = Math.max(Math.abs(x2-x1), Math.abs(y2-y1), Math.abs(z2-z1), 1);
-      for (let i = 0; i <= steps; i++) {
-        const t = i / steps;
-        addBlock(x1 + (x2-x1)*t, y1 + (y2-y1)*t, z1 + (z2-z1)*t, id);
-      }
-    },
-
-    Math,
-  };
-
-  return { api, ops: () => ops };
+// Run generated code in a throwaway child process (see sandbox-runner.mjs for
+// why) and return the raw op list [{x,y,z,block}, ...] in emit order. Invalid
+// ids are included; runSandbox filters them.
+function collectOps(code, timeoutMs) {
+  const r = spawnSync(process.execPath, [
+    '--max-old-space-size=768',
+    RUNNER,
+    JSON.stringify({ rawCap: RAW_OP_CAP, blocks: BUILD_BLOCKS, timeoutMs }),
+  ], {
+    input: code,
+    timeout: timeoutMs + 5000,     // backstop if the in-process vm timeout can't fire
+    killSignal: 'SIGKILL',
+    maxBuffer: 16 * RAW_OP_CAP + 4096,
+    env: {},                       // nothing from the server's environment
+    stdio: ['pipe', 'pipe', 'ignore'],
+  });
+  if (r.error) {
+    throw new Error(r.error.code === 'ETIMEDOUT'
+      ? `Script execution timed out after ${timeoutMs}ms`
+      : `sandbox failed to run: ${r.error.message}`);
+  }
+  if (r.status === 3) {
+    let info = {};
+    try { info = JSON.parse(r.stdout.toString('utf8')); } catch { /* fall through */ }
+    const err = new Error(info.message || 'sandbox error');
+    err.name = info.name || 'Error';
+    throw err;
+  }
+  if (r.status !== 0) {
+    throw new Error(`sandbox crashed (${r.signal || `exit ${r.status}`}) — out of memory?`);
+  }
+  const buf = r.stdout;
+  const ops = new Array(buf.length >> 4);
+  for (let i = 0, j = 0; j < ops.length; i += 16, j++) {
+    ops[j] = { x: buf.readInt32LE(i), y: buf.readInt32LE(i + 4), z: buf.readInt32LE(i + 8), block: buf.readInt32LE(i + 12) };
+  }
+  return ops;
 }
 
 export function extractCode(stdout) {
@@ -185,10 +122,8 @@ export function extractCode(stdout) {
 
 export function runSandbox(code, opts = {}) {
   const { maxX = 22, maxZ = 22, maxY = 40, minY = 0, maxBlocks = DEFAULT_MAX_BLOCKS } = opts;
-  const { api, ops } = makeSandbox({ maxBlocks: RAW_OP_CAP });
-  const ctx = vm.createContext(api);
-  vm.runInContext(code, ctx, { timeout: 10000, displayErrors: true });
-  const inBounds = ops()
+  const ops = collectOps(code, opts.sandboxTimeoutMs ?? 10000);
+  const inBounds = ops
     .filter(op => VALID_BLOCKS.has(op.block))
     .filter(op => Math.abs(op.x) <= maxX && Math.abs(op.z) <= maxZ && op.y >= minY && op.y <= maxY);
   // Last write per coordinate wins, same as placing the ops in a world.

@@ -1,3 +1,27 @@
+// Send a JSON POST to a state-changing endpoint. If the server was started
+// with ADMIN_TOKEN it answers 401; ask once, remember for the session, retry.
+async function adminPost(url, body) {
+  const send = () => fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(sessionStorage.adminToken ? { 'X-Admin-Token': sessionStorage.adminToken } : {}),
+    },
+    body: JSON.stringify(body),
+  });
+  let resp = await send();
+  if (resp.status === 401) {
+    const token = prompt('This server requires an admin token for that action:');
+    if (!token) return resp;
+    sessionStorage.adminToken = token;
+    resp = await send();
+    if (resp.status === 401) delete sessionStorage.adminToken;
+  }
+  return resp;
+}
+
+const STATUSES = ['todo', 'wip', 'done', 'blocked'];
+
 export class UI {
   constructor(callbacks) {
     this.cb = callbacks;
@@ -107,14 +131,10 @@ export class UI {
       status.style.color = '#888';
 
       try {
-        const resp = await fetch('/api/jira/import', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url, email, token, jql }),
-        });
+        const resp = await adminPost('/api/jira/import', { url, email, token, jql });
         const data = await resp.json();
         if (data.ok) {
-          status.textContent = `Imported ${data.imported} issues!`;
+          status.textContent = `Imported ${data.imported} issues` + (data.updated ? `, updated ${data.updated}` : '') + '!';
           status.style.color = '#4ade80';
         } else {
           status.textContent = `Error: ${data.error}`;
@@ -134,14 +154,10 @@ export class UI {
       reader.onload = () => {
         try {
           const data = JSON.parse(reader.result);
-          fetch('/api/import', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data),
-          }).then(r => r.json()).then(res => {
+          adminPost('/api/import', data).then(r => r.json()).then(res => {
             if (res.ok) alert(`Imported ${res.tasks} tasks, ${res.blocks} block changes`);
             else alert('Import failed: ' + (res.error || 'unknown'));
-          });
+          }).catch(err => alert('Import failed: ' + err.message));
         } catch { alert('Invalid JSON file'); }
       };
       reader.readAsText(file);
@@ -170,10 +186,11 @@ export class UI {
     list.innerHTML = '';
     for (const task of tasks) {
       const div = document.createElement('div');
-      div.className = `task-item ${task.status}`;
+      const status = STATUSES.includes(task.status) ? task.status : 'todo';
+      div.className = `task-item ${status}`;
       div.innerHTML = `
         <div class="task-item-name">${this._esc(task.name)}</div>
-        <div class="task-item-meta">${task.size} &middot; ${task.status} &middot; by ${this._esc(task.createdBy)}</div>
+        <div class="task-item-meta">${this._esc(task.size)} &middot; ${status} &middot; by ${this._esc(task.createdBy)}</div>
       `;
       div.addEventListener('click', () => this.showTaskDetail(task));
       list.appendChild(div);
@@ -262,6 +279,8 @@ export class UI {
       div.innerHTML = `<span class="chat-name">${this._esc(name)}</span>: ${this._esc(message)}`;
     }
     container.appendChild(div);
+    // Cap the backlog so a long session (or a chatty bot) doesn't grow the DOM forever.
+    while (container.children.length > 100) container.firstChild.remove();
     container.scrollTop = container.scrollHeight;
 
     // Fade out old messages

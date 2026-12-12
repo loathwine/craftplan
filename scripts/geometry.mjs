@@ -6,7 +6,7 @@
 // overhangs are handled naturally and we don't enumerate buried boulders we
 // can't see.
 import { naturalBlockAt } from '../public/js/terrain.js';
-import { Block } from '../public/js/Textures.js';
+import { BLOCK_NAMES } from '../public/js/Textures.js';
 
 const AIR = 0;
 
@@ -21,12 +21,15 @@ export function bfsSample({ origin, radius = 14, vradius = 10, getBlock = null }
   const visited = new Set();
   const solid = new Map(); // key -> block id
   const queue = [[ox, oy, oz]];
+  let head = 0; // index-based dequeue: Array.shift() is O(n) and this queue reaches ~600k entries
 
-  // Cap to keep BFS bounded. 22-radius x 14-vradius ≈ 80k cells worst-case (mostly air).
-  const MAX_VISITED = 100000;
+  // Cap to keep BFS bounded, sized from the requested volume (a fixed 100k cap
+  // silently truncated the larger sites, e.g. --radius 30 --vradius 22 ≈ 167k
+  // cells, while the prompt still claimed the listing was complete).
+  const MAX_VISITED = Math.min(2_000_000, (2 * radius + 3) * (2 * radius + 3) * (2 * vradius + 3));
 
-  while (queue.length > 0 && visited.size < MAX_VISITED) {
-    const [x, y, z] = queue.shift();
+  while (head < queue.length && visited.size < MAX_VISITED) {
+    const [x, y, z] = queue[head++];
     const key = `${x},${y},${z}`;
     if (visited.has(key)) continue;
     visited.add(key);
@@ -125,7 +128,12 @@ export function describeLocalGeometry({ origin, radius = 14, vradius = 10, getBl
   const lines = [];
   lines.push(`LOCAL GEOMETRY (what's already in the world; ${boxes.length} boxes covering ${solid.size} blocks):`);
   lines.push(`Format: array of [x1,y1,z1,x2,y2,z2,blockId] filled boxes (inclusive). Coords RELATIVE to your origin.`);
-  lines.push(`Block IDs: 1=GRASS 2=DIRT 3=STONE 4=OAK_LOG 5=LEAVES 6=SAND 7=PLANKS 8=COBBLE 9=BEDROCK 10=BRICK 11=GLASS 12=SNOW 13=ICE`);
+  // The 13 natural ids are always listed (keeps the prompt byte-identical for
+  // untouched terrain); any other block that occurs nearby — player builds can
+  // contain all ~40 — is appended so the model isn't handed unexplained ids.
+  const extra = [...new Set(boxes.map(b => b.block))].filter(id => id > 13).sort((a, b) => a - b);
+  lines.push(`Block IDs: 1=GRASS 2=DIRT 3=STONE 4=OAK_LOG 5=LEAVES 6=SAND 7=PLANKS 8=COBBLE 9=BEDROCK 10=BRICK 11=GLASS 12=SNOW 13=ICE`
+    + extra.map(id => ` ${id}=${BLOCK_NAMES[id] ?? '?'}`).join(''));
   lines.push(formatBoxes(boxes, origin));
   return lines.join('\n');
 }

@@ -12,7 +12,11 @@
 <body><pre id="out">running</pre>
 <script type="module">
 import * as THREE from 'three';
-const { World } = await import(new URLSearchParams(location.search).get('engine') || './js/World.js');   // ?engine=<module> to A/B an alternate engine
+// ?engine=<name> A/Bs an alternate engine module from ./js/ (name only: an
+// arbitrary URL here would let a crafted link run script on this origin).
+const engineName = new URLSearchParams(location.search).get('engine') || 'World';
+if (!/^[\w-]+$/.test(engineName)) throw new Error('bad ?engine= (expected a module name in ./js/, e.g. World)');
+const { World } = await import(`./js/${engineName}.js`);
 const q = new URLSearchParams(location.search);
 const planSlug = q.get('plan') || 'batman-4x-opus';
 const res = {};

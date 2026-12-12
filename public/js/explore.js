@@ -81,10 +81,11 @@ export async function startExplore() {
   // Stream the snapshot in the background so terrain renders immediately.
   ui.status('Loading world…');
   fetch('data/world-snapshot.json')
-    .then(r => r.json())
+    .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
     .then(snap => {
       world.applyBlockChanges(snap.changes);
-      ui.status(`Loaded ${snap.blockCount.toLocaleString()} demo blocks`);
+      const n = snap.blockCount ?? Object.keys(snap.changes || {}).length;
+      ui.status(`Loaded ${n.toLocaleString()} demo blocks`);
       setTimeout(() => ui.status(''), 2500);
     })
     .catch(e => ui.status(`Failed to load snapshot: ${e.message}`));

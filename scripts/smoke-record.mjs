@@ -3,7 +3,7 @@
 // look-and-feel changes against existing v7 frames without running the full
 // multi-hour render.
 import http from 'node:http';
-import { createReadStream, statSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { createReadStream, statSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { extname, resolve, join } from 'node:path';
 import { spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -39,6 +39,16 @@ const chrome = spawn('chromium', [
   `--user-data-dir=${profileDir}`,
   `http://127.0.0.1:${PORT}/?record&w=1920&h=1080${EXTRA ? '&' + EXTRA : ''}`,
 ], { stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+// Always take the browser (and its profile dir) down with us — a thrown error
+// used to leave the whole chromium process group running.
+const killChrome = () => {
+  try { process.kill(-chrome.pid, 'SIGKILL'); } catch {}
+  try { rmSync(profileDir, { recursive: true, force: true }); } catch {}
+};
+process.on('exit', killChrome);
+for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => process.exit(130));
+const die = (msg) => { console.error(`[smoke] ${msg}`); process.exit(1); };
+process.on('unhandledRejection', (e) => die(e?.message || e));
 
 const fetchJSON = async (url, tries = 50) => {
   for (let i = 0; i < tries; i++) {
@@ -63,6 +73,7 @@ for (let i = 0; i < 20 && !target; i++) {
   target = targets.find(t => t.type === 'page' && t.url.includes(`:${PORT}`));
 }
 
+if (!target) die('no page target found');
 const ws = new WebSocket(target.webSocketDebuggerUrl);
 const pending = new Map();
 let nextId = 1;
@@ -90,7 +101,11 @@ function send(method, params = {}) {
 }
 function eval_(expr) {
   return send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true })
-    .then(r => r.result.value);
+    .then(r => {
+      // A throwing page expression comes back as exceptionDetails, not a rejection.
+      if (r.exceptionDetails) throw new Error(`page threw on \`${expr.slice(0, 60)}\`: ${r.exceptionDetails.exception?.description || r.exceptionDetails.text}`);
+      return r.result.value;
+    });
 }
 
 await new Promise(r => ws.once('open', r));
@@ -100,11 +115,17 @@ await send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, de
 
 // Wait until the recorder reports ready (world + plans loaded). Timeout 30s.
 const deadline = Date.now() + 30000;
+let ready = false;
 while (Date.now() < deadline) {
-  const ready = await eval_('!!window.__demoReady');
+  ready = await eval_('!!window.__demoReady');
   if (ready) break;
+  const err = await eval_('window.__demoError || null');
+  if (err) die(`page failed during setup: ${err}`);
   await new Promise(r => setTimeout(r, 200));
 }
+// Without this a page that never loaded still produced a PNG and exit 0, and
+// batch scripts recorded the subject as "smoked".
+if (!ready) die('recorder never signalled ready (30s)');
 
 // Drive the recorder to the requested manuscript time. The frame call places
 // builds + camera + avatars synchronously so the next screenshot is exact.
@@ -115,6 +136,5 @@ const shot = await send('Page.captureScreenshot', { format: 'png' });
 writeFileSync(OUT, Buffer.from(shot.data, 'base64'));
 console.log(`wrote ${OUT}`);
 
-try { process.kill(-chrome.pid, 'SIGKILL'); } catch {}
 server.close();
 process.exit(0);

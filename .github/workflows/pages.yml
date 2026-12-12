@@ -11,23 +11,42 @@ permissions:
   pages: write
   id-token: write
 
-# Only one deployment in flight at a time; cancel earlier in-progress ones.
+# One deployment at a time. Do NOT cancel in-progress runs: pushing several
+# branches at once used to cancel a run between "upload artifact" and "deploy",
+# and the surviving run then failed with "No artifacts named github-pages".
+# Queued runs just wait; the last push still ends up live.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Assemble site
+        # The viewer only needs the plan JSON. The generating programs
+        # (*.code.js, incl. failed dumps) and the local-only QA / benchmark
+        # pages stay out of the published site.
+        run: |
+          rsync -a \
+            --exclude '*.code.js' \
+            --exclude 'qa.html' --exclude 'bench.html' \
+            --exclude 'data/plans/qa-index.json' \
+            public/ _site/
+          du -sh _site
+      - name: Upload the Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
   deploy:
+    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - name: Upload public/ as the Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: public
       - id: deployment
         uses: actions/deploy-pages@v4

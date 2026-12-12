@@ -11,6 +11,7 @@
 // Driven by World.setTime(t) -> advanceTo(t), so recorder frames are
 // deterministic. Only cells near a change are ever looked at.
 import { Block } from './Textures.js';
+import { WORLD_HEIGHT } from './terrain.js';
 
 export const FALLING = 15;
 const DT = 0.2;
@@ -33,7 +34,7 @@ export class FluidSim {
   // Queue a cell and its neighbours for re-evaluation.
   touch(x, y, z) {
     const W = this.w.worldSize;
-    const add = (a, b, c) => { if (a >= 0 && c >= 0 && a < W && c < W && b >= 0 && b < 128) this.active.add(this.pack(a, b, c)); };
+    const add = (a, b, c) => { if (a >= 0 && c >= 0 && a < W && c < W && b >= 0 && b < WORLD_HEIGHT) this.active.add(this.pack(a, b, c)); };
     add(x, y, z); add(x, y + 1, z); add(x, y - 1, z);
     for (const [dx, dz] of H4) add(x + dx, y, z + dz);
   }
@@ -111,6 +112,9 @@ export class FluidSim {
         if (next > r.max) continue;
         for (const [dx, dz] of H4) {
           const nx = x + dx, nz = z + dz;
+          // Out-of-world reads as AIR, so without this fluid "spread" past the
+          // edge and the write wrapped into another column (or threw).
+          if (nx < 0 || nz < 0 || nx >= w.worldSize || nz >= w.worldSize) continue;
           const nb = w.getBlock(nx, y, nz);
           if (nb === 0) plan(nx, y, nz, b, next);
           else if (nb === b) {

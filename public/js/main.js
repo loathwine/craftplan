@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Block, TASK_SIZES } from './Textures.js';
+import { Block, TASK_SIZES, INVISIBLE_BLOCKS } from './Textures.js';
 import { World, WORLD_HEIGHT, WORLD_SIZE } from './World.js';
 import { Network } from './Network.js';
 import { TaskManager, applyRotation } from './TaskManager.js';
@@ -27,11 +27,11 @@ let targetTask = null; // task object if aiming at a task structure
 let carriedTask = null;     // task being moved; null when not carrying
 let carryRotation = 0;      // 0/90/180/270 in degrees
 let carryPos = { x: 0, y: 0, z: 0 };
-const raycaster = new THREE.Raycaster();
-raycaster.far = 7;
+const REACH = 7; // blocks
 
 let composer;
 let lastNetSend = 0;
+let disconnectedNotice = false; // show "connection lost" once per outage, not per retry
 
 // --- Constants ---
 const GRAVITY = 25;
@@ -41,6 +41,10 @@ const SPRINT_SPEED = 8.5;
 const FLY_SPEED = 12;
 const EYE_HEIGHT = 1.62;
 const PW = 0.29; // player half-width
+
+// Blocks the player walks through: effect cells (fire/electric/steam have no
+// geometry at all) and liquids. Everything else is solid.
+const PASSABLE = new Set([Block.AIR, Block.WATER, Block.LAVA, ...INVISIBLE_BLOCKS]);
 
 // =====================================================
 // INIT
@@ -107,30 +111,49 @@ function init() {
   animate();
 }
 
+// Pointer lock needs a user gesture; when the browser refuses (e.g. the
+// welcome arrives long after the click) the returned promise rejects. That is
+// expected — the next click on the canvas locks — so don't let it surface as
+// an unhandled rejection.
+function lockPointer() {
+  try { document.getElementById('game').requestPointerLock()?.catch?.(() => {}); } catch { /* older browsers throw */ }
+}
+
 // =====================================================
 // START GAME (after join)
 // =====================================================
 function startGame(name) {
   network = new Network({
-    onWelcome(msg) {
-      ui.hideJoinScreen();
-      // Spawn above terrain
-      const sy = world.getHighestBlock(64, 64) + 2;
-      pos.set(64, sy, 64);
+    onWelcome(msg, reconnected) {
+      // After a reconnect the welcome is a full resync: drop what we knew
+      // about other players and tasks and rebuild from the server's state.
+      for (const id of [...otherPlayers.keys()]) removeRemotePlayer(id, true);
+      cancelCarry();
+      ui.hideTaskDetail();
+      for (const t of taskManager.getTasks()) taskManager.removeTask(t.id);
 
       for (const p of msg.players) addRemotePlayer(p);
       for (const t of msg.tasks) taskManager.addTask(t);
       ui.renderTaskList(taskManager.getTasks());
       if (msg.blockChanges && Object.keys(msg.blockChanges).length)
         world.applyBlockChanges(msg.blockChanges);
-
-      ui.addChatMessage('', 'Welcome to CraftPlan! Press T to manage tasks.', true);
       ui.updatePlayerCount(otherPlayers.size + 1);
+
+      disconnectedNotice = false;
+      if (reconnected) {
+        ui.addChatMessage('', 'Reconnected.', true);
+        return;
+      }
+      ui.hideJoinScreen();
+      // Spawn above terrain
+      const sy = world.getHighestBlock(64, 64) + 2;
+      pos.set(64, sy, 64);
+      ui.addChatMessage('', 'Welcome to CraftPlan! Press T to manage tasks.', true);
       // If ?demo=1 in URL, arm the demo (waits for Space)
       if (new URLSearchParams(location.search).has('demo')) {
         demo.arm();
       } else {
-        document.getElementById('game').requestPointerLock();
+        lockPointer();
       }
     },
 
@@ -174,7 +197,12 @@ function startGame(name) {
       ui.renderTaskList(taskManager.getTasks());
     },
 
-    onDisconnect() { ui.addChatMessage('', 'Disconnected from server', true); },
+    onDisconnect(willRetry) {
+      if (!disconnectedNotice) {
+        ui.addChatMessage('', willRetry ? 'Connection lost — reconnecting…' : 'Disconnected from server', true);
+      }
+      disconnectedNotice = true;
+    },
     onWorldReset() { location.reload(); },
   });
 
@@ -187,7 +215,7 @@ function startGame(name) {
 function setupControls(canvas) {
   canvas.addEventListener('click', () => {
     if (!ui.isInputFocused() && !ui.isTaskPanelOpen && !ui.isTaskDetailOpen) {
-      canvas.requestPointerLock();
+      lockPointer();
     }
   });
 
@@ -217,7 +245,7 @@ function setupControls(canvas) {
     // Demo controls
     if (demo && document.body.classList.contains('demo-mode')) {
       if (e.code === 'Space' && !demo.active) { e.preventDefault(); demo.start(); return; }
-      if (e.code === 'Escape') { demo.stop(); document.getElementById('game').requestPointerLock(); return; }
+      if (e.code === 'Escape') { demo.stop(); lockPointer(); return; }
     }
 
     if (e.code === 'KeyT' && !ui.isChatActive) {
@@ -238,7 +266,7 @@ function setupControls(canvas) {
     if (e.code === 'KeyE') {
       if (ui.isTaskDetailOpen) {
         ui.hideTaskDetail();
-        canvas.requestPointerLock();
+        lockPointer();
       } else if (pointerLocked && targetTask) {
         ui.showTaskDetail(targetTask);
         document.exitPointerLock();
@@ -261,10 +289,10 @@ function setupControls(canvas) {
         cancelCarry();
       } else if (ui.isTaskDetailOpen) {
         ui.hideTaskDetail();
-        canvas.requestPointerLock();
+        lockPointer();
       } else if (ui.isTaskPanelOpen) {
         ui.toggleTaskPanel();
-        canvas.requestPointerLock();
+        lockPointer();
       }
     }
     const num = parseInt(e.key);
@@ -272,6 +300,11 @@ function setupControls(canvas) {
   });
 
   document.addEventListener('keyup', (e) => { keys[e.code] = false; });
+  // Alt-tabbing (or opening a panel) mid-keypress swallows the keyup and the
+  // player kept walking forever. Release everything when focus goes away.
+  const releaseKeys = () => { for (const k in keys) keys[k] = false; };
+  window.addEventListener('blur', releaseKeys);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) releaseKeys(); });
 
   canvas.addEventListener('wheel', (e) => {
     if (pointerLocked) ui.handleScroll(e.deltaY);
@@ -285,7 +318,7 @@ function canStandAt(x, y, z) {
   for (let bx = Math.floor(x - PW); bx <= Math.floor(x + PW); bx++) {
     for (let bz = Math.floor(z - PW); bz <= Math.floor(z + PW); bz++) {
       for (let by = Math.floor(y); by <= Math.floor(y + 1.79); by++) {
-        if (world.getBlock(bx, by, bz) !== Block.AIR) return false;
+        if (!PASSABLE.has(world.getBlock(bx, by, bz))) return false;
       }
     }
   }
@@ -415,8 +448,7 @@ function computeRotatedExtents(task, rot) {
     };
   }
   // Fallback: default tower (rotation-symmetric)
-  const TASK_SIZES_LOCAL = { S: { w: 1, h: 3 }, M: { w: 2, h: 5 }, L: { w: 3, h: 7 }, XL: { w: 5, h: 10 } };
-  const d = TASK_SIZES_LOCAL[task.size] || TASK_SIZES_LOCAL.M;
+  const d = TASK_SIZES[task.size] || TASK_SIZES.M;
   return { minX: 0, maxX: d.w, minZ: 0, maxZ: d.w, cx: d.w / 2, cz: d.w / 2, height: d.h };
 }
 
@@ -449,6 +481,34 @@ function findTargetedTask(origin, dir) {
   return best;
 }
 
+// Voxel DDA (Amanatides & Woo): walk the grid cells the view ray crosses and
+// return the first non-air one. Replaces a per-frame THREE raycast against
+// every chunk mesh — exact, allocation-free, and it also finds blocks that
+// have no mesh (fire / electric / steam), which used to be unremovable.
+// Returns { hit: [x,y,z], place: [x,y,z], dist } or null.
+function raycastVoxel(origin, dir, maxDist) {
+  let x = Math.floor(origin.x), y = Math.floor(origin.y), z = Math.floor(origin.z);
+  const stepX = Math.sign(dir.x), stepY = Math.sign(dir.y), stepZ = Math.sign(dir.z);
+  const tDeltaX = stepX ? Math.abs(1 / dir.x) : Infinity;
+  const tDeltaY = stepY ? Math.abs(1 / dir.y) : Infinity;
+  const tDeltaZ = stepZ ? Math.abs(1 / dir.z) : Infinity;
+  const frac = (v, step) => (step > 0 ? 1 - (v - Math.floor(v)) : v - Math.floor(v));
+  let tMaxX = stepX ? frac(origin.x, stepX) * tDeltaX : Infinity;
+  let tMaxY = stepY ? frac(origin.y, stepY) * tDeltaY : Infinity;
+  let tMaxZ = stepZ ? frac(origin.z, stepZ) * tDeltaZ : Infinity;
+  let px = x, py = y, pz = z, t = 0;
+  // The cell the eye is in is never a target (you can't aim at a block from inside it).
+  for (let i = 0; i < 64; i++) {
+    px = x; py = y; pz = z;
+    if (tMaxX <= tMaxY && tMaxX <= tMaxZ) { x += stepX; t = tMaxX; tMaxX += tDeltaX; }
+    else if (tMaxY <= tMaxZ)              { y += stepY; t = tMaxY; tMaxY += tDeltaY; }
+    else                                  { z += stepZ; t = tMaxZ; tMaxZ += tDeltaZ; }
+    if (t > maxDist) return null;
+    if (world.getBlock(x, y, z) !== Block.AIR) return { hit: [x, y, z], place: [px, py, pz], dist: t };
+  }
+  return null;
+}
+
 function updateTarget() {
   if (!pointerLocked) { highlight.visible = false; carryHighlight.visible = false; target = null; targetTask = null; return; }
 
@@ -459,7 +519,6 @@ function updateTarget() {
     Math.sin(pitch),
     -Math.cos(yaw) * Math.cos(pitch)
   ).normalize();
-  raycaster.set(origin, dir);
 
   // Carrying mode: project drop position 6 blocks ahead, show ghost outline
   if (carriedTask) {
@@ -484,8 +543,8 @@ function updateTarget() {
   carryHighlight.visible = false;
 
   const taskResult = findTargetedTask(origin, dir);
-  const chunkHits = raycaster.intersectObjects(world.getChunkMeshes());
-  const chunkDist = chunkHits[0]?.distance ?? Infinity;
+  const blockHit = raycastVoxel(origin, dir, REACH);
+  const chunkDist = blockHit?.dist ?? Infinity;
   const taskDist = taskResult?.dist ?? Infinity;
 
   if (taskResult && taskDist <= chunkDist) {
@@ -506,17 +565,10 @@ function updateTarget() {
     highlight.visible = true;
     targetTask = t;
     target = null;
-  } else if (chunkHits.length > 0) {
+  } else if (blockHit) {
     // Aiming at a world block
     highlight.scale.set(1, 1, 1);
-    const n = chunkHits[0].face.normal;
-    const p = chunkHits[0].point;
-    const hit = [
-      Math.floor(p.x - n.x * 0.5), Math.floor(p.y - n.y * 0.5), Math.floor(p.z - n.z * 0.5),
-    ];
-    const place = [
-      Math.floor(p.x + n.x * 0.5), Math.floor(p.y + n.y * 0.5), Math.floor(p.z + n.z * 0.5),
-    ];
+    const { hit, place } = blockHit;
     highlight.position.set(hit[0] + 0.5, hit[1] + 0.5, hit[2] + 0.5);
     highlight.visible = true;
     targetTask = null;
@@ -557,6 +609,7 @@ function placeBlock() {
 // REMOTE PLAYERS
 // =====================================================
 function addRemotePlayer(data) {
+  if (otherPlayers.has(data.id)) removeRemotePlayer(data.id, true);
   const group = new THREE.Group();
   const col = new THREE.Color(data.color);
 
@@ -589,7 +642,7 @@ function addRemotePlayer(data) {
   });
 }
 
-function removeRemotePlayer(id) {
+function removeRemotePlayer(id, silent = false) {
   const p = otherPlayers.get(id);
   if (!p) return;
   scene.remove(p.mesh);
@@ -597,7 +650,7 @@ function removeRemotePlayer(id) {
     if (c.geometry) c.geometry.dispose();
     if (c.material) { c.material.map?.dispose(); c.material.dispose(); }
   });
-  ui.addChatMessage('', `${p.name} left`, true);
+  if (!silent) ui.addChatMessage('', `${p.name} left`, true);
   otherPlayers.delete(id);
 }
 
@@ -669,7 +722,12 @@ const isLocal = ['localhost', '127.0.0.1', '0.0.0.0'].includes(location.hostname
              || location.protocol === 'file:';
 if (params.has('record')) {
   const { startRecorder } = await import('./recorder.js');
-  startRecorder();
+  // Surface setup failures (e.g. a missing plan file) to the headless driver,
+  // which otherwise just waits out its ready-timeout.
+  Promise.resolve(startRecorder()).catch((e) => {
+    window.__demoError = String(e?.stack || e);
+    throw e;
+  });
 } else if (params.has('explore') || (!params.has('live') && !isLocal)) {
   const { startExplore } = await import('./explore.js');
   startExplore();

@@ -113,7 +113,6 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { setupSky, setupRenderer, makeSkyEnvMap } from './js/sky.js';
 import { addBlockInstances } from './js/blockInstances.js';
-import { BLOCK_COLORS, colorVariation, TRANSPARENT_BLOCKS } from './js/Textures.js';
 
 const $ = id => document.getElementById(id);
 const REMAP = { 0:(x,z)=>[x,z], 90:(x,z)=>[z,-x], 180:(x,z)=>[-x,-z], 270:(x,z)=>[-z,x] };
@@ -135,7 +134,7 @@ const scene = new THREE.Scene();
 let night = false, skyObjs = [], nightPref = null;   // nightPref: user/URL override
 function applySky(n) {
   night = n;
-  for (const o of skyObjs) { scene.remove(o); o.dispose?.(); }
+  for (const o of skyObjs) { scene.remove(o); o.geometry?.dispose(); o.material?.dispose(); o.dispose?.(); }
   const before = new Set(scene.children);
   setupSky(scene, { shadowCenter: [0, 14, 0], shadowExtent: 120, shadowDistance: 260,
     shadowMapSize: quality === 'high' ? 2048 : 1024,
@@ -199,7 +198,6 @@ function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y);
   g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 
 // ---- build meshes ----------------------------------------------------------
-const boxGeo = new THREE.BoxGeometry(1, 1, 1);
 let builds = [];        // { group, cx, w, d, h, label, model }
 let rowHalfWidth = 0;
 let layout = { pitch: 0, maxW: 0, maxH: 0, n: 0 };
@@ -226,14 +224,28 @@ function meshFor(plan, rot) {
   return { group, w: maxX-minX+1, d: maxZ-minZ+1, h: maxY-minY+1 };
 }
 
+let loadSeq = 0;
 async function loadSubject(i) {
-  subjectIdx = (i + index.subjects.length) % index.subjects.length;
-  const subj = index.subjects[subjectIdx];
-  const plans = await Promise.all(index.models.map(async m => {
-    const e = subj.models[m];
-    const p = await (await fetch(`data/plans/${e.file}`)).json();
-    return { model: m, rot: e.rot, blocks: e.blocks, plan: p.plan };
-  }));
+  // Rapid next/prev clicks start overlapping loads; only the latest may apply,
+  // or the scene ends up showing one subject while the index points at another.
+  const seq = ++loadSeq;
+  const idx = (i + index.subjects.length) % index.subjects.length;
+  const subj = index.subjects[idx];
+  let plans;
+  try {
+    plans = await Promise.all(index.models.map(async m => {
+      const e = subj.models[m];
+      const r = await fetch(`data/plans/${e.file}`);
+      if (!r.ok) throw new Error(`${e.file}: HTTP ${r.status}`);
+      const p = await r.json();
+      return { model: m, rot: e.rot, blocks: e.blocks, plan: p.plan };
+    }));
+  } catch (err) {
+    if (seq === loadSeq) $('tSub').textContent = `Could not load “${subj.title}” (${err.message})`;
+    return;
+  }
+  if (seq !== loadSeq) return;
+  subjectIdx = idx;
   clearBuilds();
   // measure, then lay out in a row with even pitch
   const built = plans.map(pl => ({ ...pl, ...meshFor(pl.plan, pl.rot) }));
@@ -301,7 +313,10 @@ function renderCards() {
   index.subjects.forEach((s, i) => {
     const d = document.createElement('div');
     d.className = 'card' + (i === subjectIdx ? ' cur' : '');
-    d.innerHTML = `<div class="k">${s.title}</div><div class="m">${s.key}</div>`;
+    // Titles are prompt text — never interpolate them into markup.
+    const k = document.createElement('div'); k.className = 'k'; k.textContent = s.title;
+    const m = document.createElement('div'); m.className = 'm'; m.textContent = s.key;
+    d.append(k, m);
     d.onclick = () => { closePick(); loadSubject(i); };
     g.appendChild(d);
   });

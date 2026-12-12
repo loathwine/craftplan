@@ -54,20 +54,23 @@ function buildSyntheticManuscript(slug, params) {
   // Default 10s: the channel's breakout (Stonehenge, 8s) showed that
   // shorter clips loop more and score far higher on retention. The 18-22s
   // full-rotation experiment looked nice but the data favours short.
+  // `parseFloat(x) || default` would turn an explicit 0 (static camera,
+  // camY=0, ...) back into the default, so only fall back on absent/garbage.
+  const num = (key, dflt) => { const v = parseFloat(params.get(key)); return Number.isFinite(v) ? v : dflt; };
   const dur     = parseFloat(params.get('dur'))    || 10;
   // Full-size world by default so natural terrain forms a backdrop on
   // every side as the camera orbits the build. Down to 6-8 chunks for
   // fast smoke iteration when you don't care about the horizon.
   const chunks  = parseInt(params.get('chunks'))   || 16;
   const orbitR  = parseFloat(params.get('orbitR')) || 50;
-  const orbitH  = parseFloat(params.get('orbitH')) || 14;
-  const camY    = parseFloat(params.get('camY'))   || 12;
+  const orbitH  = num('orbitH', 14);
+  const camY    = num('camY', 12);
   // sweep × 2π = orbit travel. 0.35 ≈ a 126° pan. We deliberately do NOT
   // do a full revolution by default: figural builds (Moai, dragons,
   // Pikachu) face one direction and their backs are boring. A slow pan
   // centred on the front face keeps the interesting side on screen the
   // whole time. Bump sweep toward 1.0 for builds that look good all-round.
-  const sweep   = parseFloat(params.get('sweep'))  || 0.35;
+  const sweep   = num('sweep', 0.35);
   // Angle (degrees) the camera sweep is centred on. Empirically, builds
   // the LLM is told to "face toward the viewer" end up facing the −Z
   // side (camera angle −90°), not +Z — confirmed on the Moai. Default to
@@ -90,7 +93,7 @@ function buildSyntheticManuscript(slug, params) {
   // reveal sequence over the finished build. Reveal gets the bigger share
   // so the always-moving camera has time to glide smoothly between 4
   // positions without feeling rushed.
-  const buildFrac = parseFloat(params.get('buildFrac')) || 0.5;
+  const buildFrac = Math.min(1, Math.max(0.01, num('buildFrac', 0.5)));
   const buildSpan = dur * buildFrac;
 
   const weather = params.get('weather') || 'clear';

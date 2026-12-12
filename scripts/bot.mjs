@@ -59,9 +59,12 @@ let nextAutoBuildAt = 0;
 const players = new Map();
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// "@Name <command>". The name is regex-escaped: a bot called "C++" or "A.I"
+// used to produce a broken (or over-matching) pattern.
+const TRIGGER = new RegExp(`^@${NAME.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s+(.+)$`, 'i');
 
 function send(type, data = {}) {
-  if (ws.readyState === 1) ws.send(JSON.stringify({ type, ...data }));
+  if (ws?.readyState === 1) ws.send(JSON.stringify({ type, ...data }));
 }
 
 function sendChat(text) { send('chat', { message: text }); }
@@ -113,6 +116,8 @@ function tryStartAutoBuild() {
   if (!AUTO_BUILD) return false;
   if (currentTask) return false;
   if (Date.now() < nextAutoBuildAt) return false;
+  // Don't spend LLM calls building for an empty server.
+  if (players.size === 0) return false;
   const theme = AUTO_BUILD_THEMES[Math.floor(Math.random() * AUTO_BUILD_THEMES.length)];
   const angle = Math.random() * Math.PI * 2;
   const dist = rand(15, 30);
@@ -133,19 +138,25 @@ function tryStartAutoBuild() {
 async function runAutoBuild(theme, x, z) {
   const ground = terrainHeight(x, z) + 1;
   sendChat(`I think I'll build a ${theme}.`);
+  // Claim the bot for the whole plan+build, not just the build: the LLM call
+  // takes minutes, and a chat command arriving meanwhile used to start a
+  // second, interleaved build.
+  const task = currentTask = { cancel: false };
   let plan;
   try {
     const relPlan = await botPlanWithAI(theme, x, z, ground);
-    if (relPlan.length === 0) { sendChat('Never mind, lost my train of thought.'); setIdle(5, 10); return; }
+    if (task.cancel) { sendChat('Stopped.'); currentTask = null; setIdle(2, 5); return; }
+    if (relPlan.length === 0) { sendChat('Never mind, lost my train of thought.'); currentTask = null; setIdle(5, 10); return; }
     plan = relPlan.map(b => ({ x: x + b.x, y: ground + b.y, z: z + b.z, block: b.block }));
   } catch (e) {
     sendChat(`Couldn't plan a ${theme}: ${(e.message || '').slice(0, 60)}`);
+    currentTask = null;
     setIdle(5, 10);
     return;
   }
   await teleport(x + 8, ground + 10, z + 8);
   await sleep(200);
-  await executePlan(plan, theme);
+  await executePlan(plan, theme, task);
 }
 
 function tick() {
@@ -167,8 +178,8 @@ async function teleport(x, y, z) {
   sendPosition();
 }
 
-async function executePlan(plan, description) {
-  currentTask = { cancel: false };
+async function executePlan(plan, description, task = { cancel: false }) {
+  currentTask = task;
   const delay = 1000 / BUILD_RATE;
   const batchSize = Math.max(1, Math.ceil(BUILD_RATE / 20)); // ~20 batches/sec
 
@@ -181,9 +192,9 @@ async function executePlan(plan, description) {
 
   const start = Date.now();
   for (let i = 0; i < ordered.length; i++) {
-    if (currentTask.cancel) {
+    if (task.cancel || currentTask !== task) {   // stopped, or we were disconnected mid-build
       sendChat('Stopped.');
-      currentTask = null;
+      if (currentTask === task) currentTask = null;
       setIdle(2, 5);
       return;
     }
@@ -327,6 +338,7 @@ async function handleCommand(speakerId, speakerName, words) {
 
       let plan;
       let label;
+      let aiTask;
 
       if (preset || firstWord === 'sphere') {
         // Preset mode
@@ -343,6 +355,8 @@ async function handleCommand(speakerId, speakerName, words) {
         if (!description.trim()) { sendChat('What should I build?'); return; }
         sendChat(`Thinking about "${description}" (${AI_MODEL.split('-').slice(1,2).join('-')})...`);
         const startT = Date.now();
+        const task = currentTask = { cancel: false }; // busy from now on (see runAutoBuild)
+        aiTask = task;
         const progressTimer = setInterval(() => {
           const sec = Math.round((Date.now() - startT) / 1000);
           sendChat(`...still thinking (${sec}s)`);
@@ -351,7 +365,8 @@ async function handleCommand(speakerId, speakerName, words) {
           const relPlan = await botPlanWithAI(description, x, z, y);
           clearInterval(progressTimer);
           const took = Math.round((Date.now() - startT) / 1000);
-          if (relPlan.length === 0) { sendChat('AI returned empty plan.'); return; }
+          if (task.cancel) { sendChat('Stopped.'); currentTask = null; return; }
+          if (relPlan.length === 0) { sendChat('AI returned empty plan.'); currentTask = null; return; }
           sendChat(`Got ${relPlan.length} blocks in ${took}s`);
           plan = relPlan.map(b => ({ x: x + b.x, y: y + b.y, z: z + b.z, block: b.block }));
           label = `"${description}" at ${x},${y},${z}`;
@@ -359,13 +374,14 @@ async function handleCommand(speakerId, speakerName, words) {
           clearInterval(progressTimer);
           console.error(`[AI error] ${description}:`, e.message);
           sendChat(`AI failed: ${e.message.slice(0, 100)}`);
+          currentTask = null;
           return;
         }
       }
 
       await teleport(x + 8, y + 10, z + 8);
       await sleep(200);
-      await executePlan(plan, label);
+      await executePlan(plan, label, aiTask);
       break;
     }
 
@@ -432,11 +448,12 @@ ws.on('message', (data) => {
       setTimeout(() => sendChat(`Hi! I'm ${NAME}. Say "@${NAME} help" for commands.`), 800);
       break;
     case 'player_join':
-      players.set(msg.player.id, { name: msg.player.name, position: [...msg.player.position] });
+      if (msg.player?.id && Array.isArray(msg.player.position))
+        players.set(msg.player.id, { name: msg.player.name, position: [...msg.player.position] });
       break;
     case 'player_move': {
       const p = players.get(msg.id);
-      if (p) p.position = [...msg.position];
+      if (p && Array.isArray(msg.position)) p.position = [...msg.position];
       break;
     }
     case 'player_leave':
@@ -444,8 +461,8 @@ ws.on('message', (data) => {
       break;
     case 'chat': {
       if (msg.id === myId) return; // ignore self
-      const trigger = new RegExp(`^@${NAME}\\s+(.+)$`, 'i');
-      const m = msg.message.match(trigger);
+      if (typeof msg.message !== 'string') return;
+      const m = msg.message.match(TRIGGER);
       if (!m) return;
       const words = m[1].trim().split(/\s+/);
       console.log(`<${msg.name}> ${msg.message}`);

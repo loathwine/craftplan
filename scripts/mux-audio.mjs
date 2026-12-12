@@ -13,7 +13,7 @@
 // Video is copied through (no re-encode). Audio is sliced from the source
 // track at --start, trimmed to the video's duration, and AAC-encoded.
 
-import { spawnSync, spawn } from 'node:child_process';
+import { ffmpegTo, probeDuration } from './lib/ffmpeg.mjs';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -42,13 +42,15 @@ const START   = parseFloat(argv.start ?? '0');
 const FADEOUT = parseFloat(argv['fade-out'] ?? '0.3');
 const VOLUME  = parseFloat(argv.volume ?? '1.0');
 
-// Probe video duration so we can fade out cleanly
-const probe = spawnSync('ffprobe', [
-  '-v', 'error', '-show_entries', 'format=duration',
-  '-of', 'default=noprint_wrappers=1:nokey=1', VIDEO,
-], { encoding: 'utf-8' });
-const duration = parseFloat(probe.stdout.trim());
+const duration = probeDuration(VIDEO);
 if (!isFinite(duration)) fail('could not probe video duration');
+// The song window must actually exist: with a start past (or too near) the
+// end of the track ffmpeg would quietly produce a short or silent video.
+const musicLen = probeDuration(MUSIC);
+if (!isFinite(musicLen)) fail('could not probe music duration');
+if (START < 0 || START + duration > musicLen + 0.05) {
+  fail(`--start ${START}s + ${duration.toFixed(2)}s of video runs past the end of the music (${musicLen.toFixed(2)}s)`);
+}
 
 const fadeStart = Math.max(0, duration - FADEOUT);
 const afilter = `volume=${VOLUME},afade=t=out:st=${fadeStart}:d=${FADEOUT}`;
@@ -64,9 +66,6 @@ const args = [
   '-c:v', 'copy',
   '-c:a', 'aac', '-b:a', '192k',
   '-af', afilter,
-  '-shortest',
   '-movflags', '+faststart',
-  OUT,
 ];
-const r = spawnSync('ffmpeg', args, { stdio: 'inherit' });
-process.exit(r.status);
+process.exit(ffmpegTo(OUT, args));

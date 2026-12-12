@@ -3,6 +3,13 @@
 
 import { Block } from './Textures.js';
 
+// World dimensions. Single source of truth for the client (World.js) and the
+// Node side (server bounds checks, bot).
+export const CHUNK_SIZE = 16;
+export const WORLD_HEIGHT = 128;
+export const DEFAULT_CHUNKS = 16; // 16x16 chunks = 256x256 world
+export const WORLD_SIZE = DEFAULT_CHUNKS * CHUNK_SIZE;
+
 // --- Deterministic noise ---
 export function hash2(x, z) {
   let n = Math.imul(x + 131, 374761393) + Math.imul(z + 97, 668265263);
@@ -118,58 +125,4 @@ export function naturalBlockAt(x, y, z) {
   }
 
   return Block.AIR;
-}
-
-// --- Build context: terrain description in a radius around an origin ---
-// originX, originZ: world coords. originY: the absolute Y of the bot's relative-Y=0
-// (i.e., one above ground at originX/originZ). radius: cells in each direction.
-// Returns text suitable for a system/user prompt.
-export function describeLocalTerrain(originX, originZ, originY, radius = 8) {
-  const baseH = terrainHeight(originX, originZ);
-  const heights = [];
-  const trees = [];
-  const biomes = new Map();
-  let allFlat = true;
-
-  for (let dz = -radius; dz <= radius; dz++) {
-    const row = [];
-    for (let dx = -radius; dx <= radius; dx++) {
-      const wx = originX + dx, wz = originZ + dz;
-      const h = terrainHeight(wx, wz);
-      const delta = h - baseH;
-      row.push(delta);
-      if (delta !== 0) allFlat = false;
-      const t = treeAt(wx, wz);
-      if (t) trees.push({ x: dx, z: dz, trunkH: t.trunkH, ground: delta });
-      const b = biomeAt(wx, wz);
-      biomes.set(b, (biomes.get(b) || 0) + 1);
-    }
-    heights.push(row);
-  }
-
-  let s = '';
-  const dominantBiome = [...biomes.entries()].sort((a, b) => b[1] - a[1])[0][0];
-  s += `Biome here: ${dominantBiome}.\n`;
-  if (allFlat) {
-    s += 'Local terrain: completely flat at ground level (Y=0).\n';
-  } else {
-    s += 'Local terrain heights (relative to your origin Y=0; dot=flat, +N=terrain rises N blocks, -N=terrain drops):\n';
-    // Header
-    const xs = Array.from({ length: radius * 2 + 1 }, (_, i) => i - radius);
-    s += '       ' + xs.map(x => `${x >= 0 ? '+' : ''}${x}`.padStart(3)).join(' ') + '\n';
-    for (let i = 0; i < heights.length; i++) {
-      const z = i - radius;
-      const cells = heights[i].map(h => h === 0 ? '  .' : (h > 0 ? `+${h}` : `${h}`).padStart(3));
-      s += `  z=${(z >= 0 ? '+' : '') + z}: `.padEnd(8) + cells.join(' ') + '\n';
-    }
-  }
-  if (trees.length) {
-    s += `Trees in range (clear with AIR if in the way; trunk is ${trees[0].trunkH}-block OAK_LOG, leaves ~5-block radius dome above):\n`;
-    for (const t of trees.slice(0, 12)) {
-      const baseY = t.ground; // ground rises/drops at this cell
-      s += `  - tree at (${t.x}, ${t.z}), trunk Y=${baseY}..${baseY + t.trunkH}\n`;
-    }
-    if (trees.length > 12) s += `  ... and ${trees.length - 12} more\n`;
-  }
-  return s;
 }

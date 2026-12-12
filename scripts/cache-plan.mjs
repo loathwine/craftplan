@@ -10,7 +10,7 @@
 // to the build origin. The manuscript references them by slug and adds the
 // world-space origin at composition time.
 
-import { writeFileSync, mkdirSync, existsSync, readFileSync } from 'node:fs';
+import { writeFileSync, renameSync, mkdirSync, existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { planWithAI, SANDBOX_API_DOC } from './ai.mjs';
@@ -155,7 +155,10 @@ const payload = {
   elapsedMs: Date.now() - startT,
 };
 
-writeFileSync(outPath, JSON.stringify(payload, null, 2));
+// tmp + rename: batch scripts skip a subject when its plan file exists, so a
+// run killed mid-write must not leave a truncated JSON behind.
+writeFileSync(`${outPath}.tmp`, JSON.stringify(payload, null, 2));
+renameSync(`${outPath}.tmp`, outPath);
 // Persist the LLM's raw code next to the cache so we can diagnose
 // AIR-only / sparse runs without re-paying for the call.
 if (llmCode) {

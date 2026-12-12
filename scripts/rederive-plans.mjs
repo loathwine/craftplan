@@ -12,7 +12,7 @@
 // Writes <slug>.json only when the plan actually changed. Rebuilds any
 // <slug>-rot180.json from the freshly re-derived base (same (x,z)->(-x,-z) turn).
 
-import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, renameSync, readdirSync, existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extractCode, runSandbox } from './ai.mjs';
@@ -39,6 +39,8 @@ function loadCode(file) {
   return extractCode(s);
 }
 const solid = (plan) => plan.filter(b => b.block !== 0).length;
+const TODAY = new Date().toISOString().slice(0, 10);
+const writeJson = (path, obj) => { writeFileSync(`${path}.tmp`, JSON.stringify(obj, null, 2)); renameSync(`${path}.tmp`, path); };
 const wanted = (slug) => !ONLY || ONLY.some(o => slug.includes(o));
 
 // Same no-op-AIR filter cache-plan applies: keep AIR only at/below terrain (+7
@@ -49,8 +51,8 @@ function airFilter(relPlan, origin) {
     || origin.y + b.y <= terrainHeight(origin.x + b.x, origin.z + b.z) + 7);
 }
 
-const codeFiles = readdirSync(PLANS).filter(f => f.endsWith('.code.js'));
-let changed = 0, unchanged = 0, failed = 0;
+const codeFiles = readdirSync(PLANS).filter(f => f.endsWith('.code.js') && !f.endsWith('.failed.code.js'));
+let changed = 0, unchanged = 0, failed = 0, skipped = 0;
 const rederived = new Map(); // baseSlug -> new plan (for rot180 rebuild)
 
 for (const cf of codeFiles) {
@@ -60,6 +62,9 @@ for (const cf of codeFiles) {
   if (!existsSync(jsonPath)) continue;
   let meta;
   try { meta = JSON.parse(readFileSync(jsonPath, 'utf8')); } catch { continue; }
+  // Plans that were rotated in place after generation (source "...+rot90")
+  // no longer match their .code.js; re-deriving would silently undo the fix.
+  if (/\+rot\d+/.test(meta.source || '')) { console.log(`  - ${slug}: hand-rotated (${meta.source}), skipped`); skipped++; continue; }
   const origin = meta.origin || { x: 128, y: 18, z: 128 };
   let plan;
   try {
@@ -73,7 +78,7 @@ for (const cf of codeFiles) {
   changed++;
   console.log(`  ${DRY ? '[dry] ' : ''}${slug.padEnd(30)} solid ${before} -> ${after}  (+${after - before})`);
   if (!DRY) {
-    writeFileSync(jsonPath, JSON.stringify({ ...meta, plan, rederivedAt: '2026-07-08', rederiveNote: 'full build recovered from saved code with lifted limits' }, null, 2));
+    writeJson(jsonPath, { ...meta, plan, rederivedAt: TODAY, rederiveNote: 'full build recovered from saved code with lifted limits' });
   }
 }
 
@@ -91,8 +96,9 @@ for (const rf of rotFiles) {
   changed++;
   console.log(`  ${DRY ? '[dry] ' : ''}${rotSlug.padEnd(30)} (rot180) solid ${solid(meta.plan || [])} -> ${solid(rotPlan)}`);
   if (!DRY) {
-    writeFileSync(rotPath, JSON.stringify({ ...meta, plan: rotPlan, rederivedAt: '2026-07-08', rederiveNote: 'rot180 rebuilt from re-derived base' }, null, 2));
+    writeJson(rotPath, { ...meta, plan: rotPlan, rederivedAt: TODAY, rederiveNote: 'rot180 rebuilt from re-derived base' });
   }
 }
 
-console.log(`\n[rederive] ${DRY ? '(dry-run) ' : ''}changed ${changed}, unchanged ${unchanged}, failed ${failed}`);
+console.log(`\n[rederive] ${DRY ? '(dry-run) ' : ''}changed ${changed}, unchanged ${unchanged}, skipped ${skipped}, failed ${failed}`);
+if (failed) process.exitCode = 1;

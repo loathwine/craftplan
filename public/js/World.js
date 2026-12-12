@@ -2,14 +2,11 @@ import * as THREE from 'three';
 import { Block, BLOCK_COLORS, BLOCK_MATERIALS, BLOCK_EMITTERS, INVISIBLE_BLOCKS, colorVariation, isTransparent, isOpaque, isEmissive } from './Textures.js';
 import { VoxelParticles } from './particles.js';
 import { FluidSim, FALLING } from './fluids.js';
-import { hash2, biomeAt, terrainHeight, surfaceBlock, shouldHaveTree } from './terrain.js';
+import { hash2, biomeAt, terrainHeight, surfaceBlock, shouldHaveTree, CHUNK_SIZE, WORLD_HEIGHT, DEFAULT_CHUNKS, WORLD_SIZE } from './terrain.js';
 import { makeSkyEnvMap } from './sky.js';
 import { WaterReflection } from './waterReflection.js';
 
-export const CHUNK_SIZE = 16;
-export const WORLD_HEIGHT = 128;
-const DEFAULT_CHUNKS = 16; // 16x16 chunks = 256x256 world
-export const WORLD_SIZE = DEFAULT_CHUNKS * CHUNK_SIZE;
+export { CHUNK_SIZE, WORLD_HEIGHT, WORLD_SIZE };
 
 // --- Face definitions (CCW winding, normal points outward) ---
 // For each corner we precompute AO neighbour offsets: the two tangent-plane

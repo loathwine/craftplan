@@ -126,7 +126,6 @@
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { BLOCK_COLORS, colorVariation, TRANSPARENT_BLOCKS } from './js/Textures.js';
 import { addBlockInstances } from './js/blockInstances.js';
 import { makeSkyEnvMap } from './js/sky.js';
 
@@ -137,11 +136,29 @@ let decisions = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
 // Persist every change both to localStorage (instant) and to the server
 // (so the review survives across sessions/browsers and the agent can read it
 // without a manual export). Server write is fire-and-forget.
-function saveDecisions() {
+// If the server runs with ADMIN_TOKEN it answers 401: ask once per session.
+let saveWarned = false;
+async function saveDecisions() {
   localStorage.setItem(LS_KEY, JSON.stringify(decisions));
-  fetch('/api/qa', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ decisions }) }).catch(() => {});
+  const post = () => fetch('/api/qa', { method: 'POST',
+    headers: { 'Content-Type': 'application/json',
+      ...(sessionStorage.adminToken ? { 'X-Admin-Token': sessionStorage.adminToken } : {}) },
+    body: JSON.stringify({ decisions }) });
+  try {
+    let r = await post();
+    if (r.status === 401) {
+      const t = prompt('This server requires an admin token to save QA verdicts:');
+      if (t) { sessionStorage.adminToken = t; r = await post(); }
+    }
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    saveWarned = false;
+  } catch (e) {
+    // Verdicts are still in localStorage; say so once instead of failing silently.
+    if (!saveWarned) { saveWarned = true; console.warn('QA save to server failed:', e); toast('NOT saved to server (kept in this browser)'); }
+  }
 }
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const savedRotation = (subjIdx, m) => Number(decisions[`${index.subjects[subjIdx].key}/${m}`]?.rotationDeg) || 0;
 
 // Rotation remaps about the plan origin (0,0,0) — identical to the production
 // fix transforms, so a chosen rotation applies verbatim to the plan later.
@@ -228,14 +245,29 @@ function heroView(h, span) {
 }
 
 // ---- data + UI ------------------------------------------------------------
+let loadSeq = 0;
 async function loadPlan() {
+  // Fast navigation starts overlapping loads. Only the latest may apply, and
+  // the verdict key is only set once ITS plan is on screen — otherwise Enter
+  // could approve a build the reviewer isn't looking at.
+  const seq = ++loadSeq;
   const subj = index.subjects[subjectIdx];
   const entry = subj.models[model];
   renderModelTabs();
+  curPlanKey = null; curPlanData = null;
   if (!entry || !entry.file) { clearBuild(); updateHud('(no plan for this model)'); return; }
+  let data;
+  try {
+    const res = await fetch(`data/plans/${entry.file}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    data = await res.json();
+  } catch (e) {
+    if (seq === loadSeq) { clearBuild(); updateHud(`(could not load ${esc(entry.file)}: ${esc(e.message)})`); }
+    return;
+  }
+  if (seq !== loadSeq) return;
   curPlanKey = `${subj.key}/${model}`;
-  const res = await fetch(`data/plans/${entry.file}`);
-  curPlanData = await res.json();
+  curPlanData = data;
   const { h, span } = buildMesh(curPlanData.plan);
   heroView(h, span);
   restoreVerdict();
@@ -270,7 +302,7 @@ function gotoNextQuadrant() {
     const ns = index.subjects[subjectIdx];
     model = index.models.find(m => ns.models[m]?.file);
   }
-  rotation = decisions[`${index.subjects[subjectIdx].key}/${model}`]?.rotationDeg || 0;
+  rotation = savedRotation(subjectIdx, model);
   syncRot();
   loadPlan();
 }
@@ -280,9 +312,9 @@ function updateHud(extra='') {
   const d = decisions[curPlanKey];
   const badge = !d ? '<span class="badge b-none">unreviewed</span>'
     : d.status==='ok' ? '<span class="badge b-ok">OK</span>'
-    : d.status==='rotate' ? `<span class="badge b-rot">rotate ${d.rotationDeg}°</span>`
+    : d.status==='rotate' ? `<span class="badge b-rot">rotate ${Number(d.rotationDeg) || 0}°</span>`
     : '<span class="badge b-bad">broken</span>';
-  $('hud').innerHTML = `<b>${subj.key}</b> <span class="m">/</span> ${model.toUpperCase()} ${badge}
+  $('hud').innerHTML = `<b>${esc(subj.key)}</b> <span class="m">/</span> ${esc(String(model ?? '?').toUpperCase())} ${badge}
      <br><span class="m">${extra} · rotation ${rotation}° · subject ${subjectIdx+1}/${index.subjects.length}</span>`;
 }
 
@@ -347,9 +379,13 @@ function toast(msg){ const t=$('toast'); t.textContent=msg; t.style.opacity=1;
   clearTimeout(toastT); toastT=setTimeout(()=>t.style.opacity=0, 900); }
 
 // ---- events ---------------------------------------------------------------
-$('subject').onchange = e => { subjectIdx = +e.target.value; rotation = 0; syncRot(); loadPlan(); };
-$('prevSub').onclick = () => { subjectIdx = (subjectIdx - 1 + index.subjects.length) % index.subjects.length; rotation=0; syncRot(); renderSubjects(); loadPlan(); };
-$('nextSub').onclick = () => { subjectIdx = (subjectIdx + 1) % index.subjects.length; rotation=0; syncRot(); renderSubjects(); loadPlan(); };
+// Restore the saved rotation when revisiting: starting from 0 made a plain
+// Enter overwrite an earlier "rotate 90" verdict with "ok".
+const gotoSubject = (i) => { subjectIdx = (i + index.subjects.length) % index.subjects.length;
+  rotation = savedRotation(subjectIdx, model); syncRot(); renderSubjects(); loadPlan(); };
+$('subject').onchange = e => gotoSubject(+e.target.value);
+$('prevSub').onclick = () => gotoSubject(subjectIdx - 1);
+$('nextSub').onclick = () => gotoSubject(subjectIdx + 1);
 document.querySelectorAll('#rotBtns button').forEach(b => b.onclick = () => applyRotation(+b.dataset.rot));
 $('hero').onclick = () => { const s = box.getSize(new THREE.Vector3()); heroView(s.y, Math.max(s.x, s.z)); };
 $('st-ok').onclick = () => setVerdict('ok');
@@ -383,15 +419,16 @@ addEventListener('keydown', e => {
     case 'h': case 'H': $('hero').click(); break;                           // reset hero view
     case '1': case '2': case '3': case '4': {                               // jump to model
       const m = index.models[+e.key - 1], subj = index.subjects[subjectIdx];
-      if (subj.models[m]?.file) { model = m; rotation = decisions[`${subj.key}/${m}`]?.rotationDeg || 0; syncRot(); loadPlan(); }
+      if (subj.models[m]?.file) { model = m; rotation = savedRotation(subjectIdx, m); syncRot(); loadPlan(); }
       break;
     }
   }
 });
 addEventListener('keyup', e => { if (e.key==='q'||e.key==='Q') qHeld=false; if (e.key==='e'||e.key==='E') eHeld=false; });
 
+let lastW = 0, lastH = 0;   // CSS px (canvas.width is device px, so comparing that resized every frame on HiDPI)
 function resize() { const w = canvas.clientWidth, h = canvas.clientHeight;
-  if (canvas.width !== w || canvas.height !== h) { renderer.setSize(w, h, false);
+  if (w !== lastW || h !== lastH) { lastW = w; lastH = h; renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.updateProjectionMatrix(); } }
 const UP = new THREE.Vector3(0, 1, 0);
 function tick() {

@@ -11,7 +11,7 @@ bot-*.log
 data-backup-*.json
 data-demo-backup-*.json
 tunnel.log
-recordings/
+recordings
 .claude/
 secrets/
 marathon/rr-logs/
@@ -20,3 +20,11 @@ marathon/rerender-summary.json
 marathon/rerender-batch.log
 marathon/*.log
 marathon/log.txt
+marathon/*.out
+marathon/*.stream.jsonl
+marathon/smokes/
+marathon/window.json
+# LLM output that failed in the sandbox, dumped by cache-plan for diagnosis
+public/data/plans/*.failed.code.js
+*.tmp
+*.corrupt-*

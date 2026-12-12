@@ -185,7 +185,7 @@ export function setExpression(avatar, expression) {
   if (avatar.userData.expression === expression) return;
   const headColor = avatar.userData.headColor ?? 0xffcc88;
   const mat = avatar.userData.headFront;
-  mat.map?.dispose?.();
+  // Face textures are shared via the cache — never dispose them here.
   mat.map = getFaceTex(expression, headColor);
   mat.needsUpdate = true;
   avatar.userData.expression = expression;

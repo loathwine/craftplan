@@ -5,6 +5,11 @@
 //   nix develop --command node scripts/yt-batch.mjs \
 //     --manifest recordings/shorts-mode/upload-queue.json
 //   add --dry-run to print the schedule without uploading.
+//   add --allow-past to upload entries whose slot is already in the past
+//     (YouTube publishes those IMMEDIATELY, so this is refused by default).
+//
+// Exit code: 0 only if every pending video was uploaded. Re-running is safe:
+// uploaded entries carry a videoId in the manifest and are skipped.
 //
 // Per-video keys: file (required), title (required), tags (array),
 //   description (optional, overrides manifest default),
@@ -16,7 +21,7 @@
 //     CC-BY tracks that require attribution, e.g. Kevin MacLeod/Incompetech),
 //   publishAt (optional ISO string, overrides the auto-generated slot).
 
-import { readFileSync, existsSync, writeFileSync, createReadStream } from 'node:fs';
+import { readFileSync, existsSync, writeFileSync, renameSync, createReadStream } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import http from 'node:http';
@@ -93,7 +98,23 @@ for (const v of plan) {
   console.log(`                            file: ${v.file}`);
   console.log(`                            tags: ${hashtagLineFor(v)}`);
 }
-if (DRY) { console.log('[yt-batch] --dry-run: not uploading'); process.exit(0); }
+// --- Pre-flight: catch problems before the first upload, not halfway --------
+const pending = plan.filter(v => !v.videoId);
+const problems = [];
+for (const v of pending) {
+  if (!v.file || !existsSync(resolve(REPO, v.file))) problems.push(`missing file: ${v.file}`);
+  if (!v.title) problems.push(`no title: ${v.file}`);
+  if (isNaN(v.publishAt.getTime())) problems.push(`invalid publishAt: ${v.file}`);
+  // A publishAt in the past makes YouTube publish the video right away.
+  else if (!argv['allow-past'] && v.publishAt.getTime() < Date.now() + 10 * 60 * 1000) {
+    problems.push(`slot ${v.publishAt.toISOString()} is in the past (or <10 min away) for "${v.title}" — it would go public immediately; fix startDate/publishAt or pass --allow-past`);
+  }
+}
+if (problems.length) {
+  for (const p of problems) console.error(`[yt-batch] ✗ ${p}`);
+  if (!DRY) fail(`${problems.length} problem(s) — nothing uploaded`);
+}
+if (DRY) { console.log(`[yt-batch] --dry-run: not uploading (${pending.length} pending, ${problems.length} problem(s))`); process.exit(problems.length ? 1 : 0); }
 
 // --- OAuth (re-use cached token) -------------------------------------------
 if (!existsSync(CLIENT_PATH)) fail(`OAuth client missing: ${CLIENT_PATH}`);
@@ -115,7 +136,7 @@ if (existsSync(TOKEN_PATH)) {
       if (c) { server.close(); res(c); }
     });
     server.listen(+(process.env.YT_OAUTH_PORT || 9877));
-    setTimeout(() => { server.close(); rej(new Error('OAuth timed out')); }, 300000);
+    setTimeout(() => { server.close(); rej(new Error('OAuth timed out')); }, 300000).unref();
   });
   const { tokens } = await oauth2.getToken(code);
   oauth2.setCredentials(tokens);
@@ -124,9 +145,9 @@ if (existsSync(TOKEN_PATH)) {
 const youtube = google.youtube({ version: 'v3', auth: oauth2 });
 
 // --- Upload each item ------------------------------------------------------
+let uploaded = 0, failed = 0, aborted = false;
 for (const v of plan) {
   const file = resolve(REPO, v.file);
-  if (!existsSync(file)) { console.error(`[yt-batch] SKIP (missing): ${v.file}`); continue; }
   if (v.videoId) { console.log(`[yt-batch] SKIP (already uploaded as ${v.videoId}): ${v.title}`); continue; }
   // musicCredit (per-video) is inserted between the body and the hashtag
   // line — required for CC-BY tracks (e.g. Kevin MacLeod / Incompetech).
@@ -154,10 +175,32 @@ for (const v of plan) {
     // upload quota) skips it instead of uploading a duplicate.
     const q = JSON.parse(readFileSync(MANIFEST, 'utf-8'));
     const entry = q.videos.find(x => x.file === v.file && !x.videoId);
-    if (entry) { entry.videoId = res.data.id; writeFileSync(MANIFEST, JSON.stringify(q, null, 2)); }
+    if (entry) {
+      entry.videoId = res.data.id;
+      // tmp + rename: a crash mid-write must not truncate the manifest — it is
+      // the only record of what has already been uploaded.
+      writeFileSync(`${MANIFEST}.tmp`, JSON.stringify(q, null, 2));
+      renameSync(`${MANIFEST}.tmp`, MANIFEST);
+    } else {
+      console.error(`[yt-batch]   ! could not record ${res.data.id} in the manifest for ${v.file} — add "videoId" by hand before re-running`);
+    }
+    uploaded++;
   } catch (e) {
-    console.error(`[yt-batch]   ✗ ${e.message}`);
-    if (/quota/i.test(e.message)) { console.error('[yt-batch] daily quota exhausted — re-run tomorrow; uploaded ones are skipped.'); break; }
+    failed++;
+    const reason = e.errors?.[0]?.reason || e.response?.data?.error || '';
+    console.error(`[yt-batch]   ✗ ${e.message}${reason ? ` (${reason})` : ''}`);
+    // Errors that will hit every remaining video too: stop instead of
+    // hammering the API once per file.
+    if (/quota|uploadLimitExceeded/i.test(`${e.message} ${reason}`)) {
+      console.error('[yt-batch] upload quota/limit reached — re-run tomorrow; uploaded ones are skipped.');
+      aborted = true; break;
+    }
+    if (/invalid_grant|unauthorized|invalid_client|insufficient|forbidden/i.test(`${e.message} ${reason}`) || e.code === 401) {
+      console.error('[yt-batch] YouTube login rejected (the token expires every 7 days) — run `yt auth`, then re-run; uploaded ones are skipped.');
+      aborted = true; break;
+    }
   }
 }
-console.log('[yt-batch] done.');
+const left = pending.length - uploaded;
+console.log(`[yt-batch] done: ${uploaded} uploaded, ${failed} failed, ${left} still pending${aborted ? ' (stopped early)' : ''}.`);
+process.exit(left > 0 ? 1 : 0);

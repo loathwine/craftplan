@@ -65,9 +65,10 @@ export function setupComposer(renderer, scene, camera, width, height, opts = {})
   composer.addPass(new OutputPass());
 
   composer.resize = (w, h) => {
+    // EffectComposer.setSize already resizes every pass at w×pixelRatio.
+    // Re-calling the passes' setSize with CSS pixels (as this used to) dropped
+    // SSAO and bloom to 1/DPR resolution after the first window resize.
     composer.setSize(w, h);
-    if (ssao)  ssao.setSize(w, h);
-    if (bloom) bloom.setSize(w, h);
   };
   composer.passes_ = { ssao, bloom };
   return composer;

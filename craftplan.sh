@@ -10,7 +10,7 @@ PIDFILE=".craftplan.pid"
 # present on NixOS via iproute2; lsof typically isn't in the default PATH).
 port_pid() {
   if command -v lsof >/dev/null 2>&1; then
-    lsof -ti :"$1" 2>/dev/null
+    lsof -ti :"$1" -sTCP:LISTEN 2>/dev/null
   elif command -v ss >/dev/null 2>&1; then
     ss -tlnHp "sport = :$1" 2>/dev/null | grep -oP 'pid=\K[0-9]+' | head -1
   fi
@@ -27,7 +27,19 @@ case "${1:-help}" in
     echo "Starting CraftPlan on port $PORT..."
     nix develop --command node server.js > craftplan.log 2>&1 &
     echo $! > "$PIDFILE"
-    sleep 2
+    # Wait for the port instead of assuming success: a crash on startup used
+    # to print the URLs anyway.
+    for _ in $(seq 1 40); do
+      [ -n "$(port_pid "$PORT" || true)" ] && break
+      kill -0 "$(cat "$PIDFILE")" 2>/dev/null || break
+      sleep 0.5
+    done
+    if [ -z "$(port_pid "$PORT" || true)" ]; then
+      echo "Server failed to start. Last log lines:"
+      tail -n 15 craftplan.log
+      rm -f "$PIDFILE"
+      exit 1
+    fi
     IP=$(hostname -I | awk '{print $1}')
     echo ""
     echo "  Local:   http://localhost:$PORT"
@@ -88,7 +100,7 @@ case "${1:-help}" in
     NAME="${2:-Claude}"
     BOT_PIDFILE=".craftplan-bot-${NAME}.pid"
     BOT_LOG="bot-${NAME}.log"
-    if [ -z "$(port_pid "$PORT")" ]; then
+    if [ -z "$(port_pid "$PORT" || true)" ]; then
       echo "Server not running. Run: ./craftplan.sh start"
       exit 1
     fi
@@ -153,7 +165,7 @@ case "${1:-help}" in
 
   # ---------- Tunnels ----------
   tunnel)
-    if [ -z "$(port_pid "$PORT")" ]; then
+    if [ -z "$(port_pid "$PORT" || true)" ]; then
       echo "Server not running. Run: ./craftplan.sh start"
       exit 1
     fi
@@ -163,7 +175,7 @@ case "${1:-help}" in
     nix run nixpkgs#cloudflared -- tunnel --url "http://localhost:$PORT"
     ;;
   ngrok)
-    if [ -z "$(port_pid "$PORT")" ]; then
+    if [ -z "$(port_pid "$PORT" || true)" ]; then
       echo "Server not running. Run: ./craftplan.sh start"
       exit 1
     fi
@@ -210,7 +222,12 @@ Tunnels (expose server publicly):
 
 Env:
   PORT=8080                             custom server port
-  AI_MODEL=claude-sonnet-4-6            override bot model (default: opus 4.7)
+  AI_MODEL=claude-sonnet-5-5            override bot model (default: claude-opus-4-8)
+  TASK_AI_MODEL=...                     model for per-task sculptures (same default)
+  AI_TASK_STRUCTURES=0                  plain coloured towers, no LLM calls
+  ADMIN_TOKEN=<secret>                  require it for import / JIRA import / QA saves
+                                        (set this before opening a tunnel)
+  ALLOWED_ORIGINS=host1,host2           extra browser origins allowed to connect
 EOF
     ;;
 esac
