@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T20:45:40.788Z",
+  "generatedAt": "2026-12-13T21:00:34.561Z",
   "models": [
     "haiku",
     "sonnet",
@@ -2401,10 +2401,6 @@
       "file": "clockwork-spider-sonnet55.json"
     },
     {
-      "key": "cobra-4x-haiku-fb1",
-      "file": "cobra-4x-haiku-fb1.json"
-    },
-    {
       "key": "colosseum",
       "file": "colosseum.json"
     },
@@ -2505,14 +2501,6 @@
       "file": "dragon-hoard-haiku.json"
     },
     {
-      "key": "dragon-hoard-haiku-fb1",
-      "file": "dragon-hoard-haiku-fb1.json"
-    },
-    {
-      "key": "dragon-hoard-haiku-fb2",
-      "file": "dragon-hoard-haiku-fb2.json"
-    },
-    {
       "key": "dragon-hoard-haiku55",
       "file": "dragon-hoard-haiku55.json"
     },
@@ -2521,24 +2509,8 @@
       "file": "dragon-hoard-opus.json"
     },
     {
-      "key": "dragon-hoard-opus-fb1",
-      "file": "dragon-hoard-opus-fb1.json"
-    },
-    {
-      "key": "dragon-hoard-opus-fb2",
-      "file": "dragon-hoard-opus-fb2.json"
-    },
-    {
       "key": "dragon-hoard-sonnet",
       "file": "dragon-hoard-sonnet.json"
-    },
-    {
-      "key": "dragon-hoard-sonnet-fb1",
-      "file": "dragon-hoard-sonnet-fb1.json"
-    },
-    {
-      "key": "dragon-hoard-sonnet-fb2",
-      "file": "dragon-hoard-sonnet-fb2.json"
     },
     {
       "key": "dragon-hoard-sonnet55",
@@ -3029,14 +3001,6 @@
       "file": "lava-golem-haiku.json"
     },
     {
-      "key": "lava-golem-haiku-fb1",
-      "file": "lava-golem-haiku-fb1.json"
-    },
-    {
-      "key": "lava-golem-haiku-fb2",
-      "file": "lava-golem-haiku-fb2.json"
-    },
-    {
       "key": "lava-golem-haiku55",
       "file": "lava-golem-haiku55.json"
     },
@@ -3045,24 +3009,8 @@
       "file": "lava-golem-opus.json"
     },
     {
-      "key": "lava-golem-opus-fb1",
-      "file": "lava-golem-opus-fb1.json"
-    },
-    {
-      "key": "lava-golem-opus-fb2",
-      "file": "lava-golem-opus-fb2.json"
-    },
-    {
       "key": "lava-golem-sonnet",
       "file": "lava-golem-sonnet.json"
-    },
-    {
-      "key": "lava-golem-sonnet-fb1",
-      "file": "lava-golem-sonnet-fb1.json"
-    },
-    {
-      "key": "lava-golem-sonnet-fb2",
-      "file": "lava-golem-sonnet-fb2.json"
     },
     {
       "key": "lava-golem-sonnet55",
@@ -3593,14 +3541,6 @@
       "file": "thor-haiku.json"
     },
     {
-      "key": "thor-haiku-fb1",
-      "file": "thor-haiku-fb1.json"
-    },
-    {
-      "key": "thor-haiku-fb2",
-      "file": "thor-haiku-fb2.json"
-    },
-    {
       "key": "thor-haiku55",
       "file": "thor-haiku55.json"
     },
@@ -3609,24 +3549,8 @@
       "file": "thor-opus.json"
     },
     {
-      "key": "thor-opus-fb1",
-      "file": "thor-opus-fb1.json"
-    },
-    {
-      "key": "thor-opus-fb2",
-      "file": "thor-opus-fb2.json"
-    },
-    {
       "key": "thor-sonnet",
       "file": "thor-sonnet.json"
-    },
-    {
-      "key": "thor-sonnet-fb1",
-      "file": "thor-sonnet-fb1.json"
-    },
-    {
-      "key": "thor-sonnet-fb2",
-      "file": "thor-sonnet-fb2.json"
     },
     {
       "key": "thor-sonnet55",

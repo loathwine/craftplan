@@ -28,3 +28,7 @@ marathon/window.json
 public/data/plans/*.failed.code.js
 *.tmp
 *.corrupt-*
+
+# feedback-loop experiment output (marathon/feedback.mjs)
+public/data/plans/*-fb[0-9]*.json
+public/data/plans/*-fb[0-9]*.code.js

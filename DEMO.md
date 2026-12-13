@@ -315,9 +315,15 @@ surprised, frustrated, smug, focused, sad, thinking. Add `expressionAt:
 
 ## Scheduled uploads (YouTube Data API)
 
-`scripts/yt-upload.mjs` uploads a Short with metadata and an optional
-future publish time, so a batch can be queued once and released
-automatically.
+Two tools share the same credentials:
+
+- `scripts/yt-batch.mjs` uploads a manifest of Shorts, each scheduled for its
+  own slot, so a batch can be queued once and released automatically. It is
+  resumable (uploaded entries get a `videoId` in the manifest and are skipped)
+  and refuses slots that are already in the past.
+- The `yt` CLI (dotfiles youtube skill, not part of this repo) handles
+  everything one-off: `yt upload`, `yt videos` (stats), `yt set-status`
+  (privacy, schedule, AI-content flag), `yt update-meta`.
 
 One-time setup (manual — Google requires a human through the consent
 screen):
@@ -331,15 +337,14 @@ screen):
 
 Usage:
 ```bash
-nix develop --command node scripts/yt-upload.mjs \
-  --file recordings/shorts-mode/moai-10s-v4.mp4 \
-  --title "I asked an AI to build the Easter Island heads" \
-  --description-file desc.txt \
-  --tags "shorts,ai,minecraft,moai,history" \
-  --publish-at 2026-05-28T16:00:00Z
+nix develop --command node scripts/yt-batch.mjs \
+  --manifest recordings/shorts-mode/upload-queue.json --dry-run   # print the schedule
+nix develop --command node scripts/yt-batch.mjs \
+  --manifest recordings/shorts-mode/upload-queue.json
+
+yt upload recordings/shorts-mode/clip.mp4 --meta meta.json        # single video
 ```
 
-`--publish-at` (ISO 8601 UTC) schedules the video private-until-then.
-Omit it to upload as a private draft. Requires the `googleapis` npm
-package (not in the bundled server deps — add to package.json + refresh
-npmDepsHash, or run with npx).
+A video with a future `publishAt` is uploaded private and goes public at that
+time. `yt-batch` does not set the "altered or synthetic content" flag; run
+`yt set-status <id> --synthetic true` per video afterwards.

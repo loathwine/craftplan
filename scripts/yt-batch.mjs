@@ -125,7 +125,7 @@ const oauth2 = new google.auth.OAuth2(client_id, client_secret, `http://127.0.0.
 if (existsSync(TOKEN_PATH)) {
   oauth2.setCredentials(JSON.parse(readFileSync(TOKEN_PATH, 'utf-8')));
 } else {
-  // Same one-time consent flow as yt-upload.mjs (kept here so this script
+  // One-time consent flow (kept here so this script
   // is usable standalone). Subsequent runs hit the cached token.
   const authUrl = oauth2.generateAuthUrl({ access_type: 'offline', scope: SCOPES, prompt: 'consent' });
   console.log('[yt-batch] Open this URL and grant access:\n', authUrl);
