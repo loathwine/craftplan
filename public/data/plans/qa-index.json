@@ -1,5 +1,6 @@
 {
-  "generatedAt": "2026-09-25T22:40:10.659Z",
+  "generatedAt": "2026-10-07T20:33:41.316Z",
+  "scope": "latest55",
   "models": [
     "haiku",
     "sonnet",
@@ -8,2537 +9,362 @@
   ],
   "subjects": [
     {
-      "key": "alien-cow",
+      "key": "thor",
       "models": {
-        "fable": {
-          "model": "fable",
-          "file": "alien-cow-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "alien-cow-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "alien-cow-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "alien-cow-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "basilisk",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "basilisk-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "basilisk-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "basilisk-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "basilisk-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "batman",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "batman-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "batman-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "rot180": "batman-4x-opus-rot180.json",
-          "file": "batman-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "rot180": "batman-4x-sonnet-rot180.json",
-          "file": "batman-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "big-ben",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "big-ben-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "big-ben-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "big-ben-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "big-ben-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "blue-whale",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "blue-whale-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "blue-whale-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "blue-whale-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "blue-whale-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "cerberus",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "cerberus-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "cerberus-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "cerberus-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "cerberus-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "chimera",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "chimera-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "chimera-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "chimera-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "chimera-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "christ-redeemer",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "christ-redeemer-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "christ-redeemer-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "christ-redeemer-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "christ-redeemer-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "cobra",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "cobra-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "cobra-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "cobra-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "cobra-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "creeper",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "rot180": "creeper-4x-fable-rot180.json",
-          "file": "creeper-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "creeper-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "creeper-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "creeper-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "cthulhu",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "cthulhu-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "cthulhu-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "cthulhu-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "cthulhu-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "cyclops",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "rot180": "cyclops-4x-fable-rot180.json",
-          "file": "cyclops-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "cyclops-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "cyclops-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "cyclops-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "darth-vader",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "darth-vader-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "rot180": "darth-vader-4x-haiku-rot180.json",
-          "file": "darth-vader-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "darth-vader-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "darth-vader-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "deadpool",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "deadpool-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "deadpool-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "deadpool-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "deadpool-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "dragon",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "dragon-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "dragon-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "dragon-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "dragon-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "eagle",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "eagle-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "eagle-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "eagle-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "eagle-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "elephant",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "elephant-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "elephant-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "elephant-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "elephant-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "ender-dragon",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "ender-dragon-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "ender-dragon-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "ender-dragon-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "ender-dragon-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "excalibur",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "excalibur-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "excalibur-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "excalibur-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "excalibur-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "ferris-wheel",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "ferris-wheel-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "ferris-wheel-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "ferris-wheel-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "ferris-wheel-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "fighter-jet",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "fighter-jet-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "fighter-jet-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "fighter-jet-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "fighter-jet-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "giant",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "giant-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "giant-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "rot180": "giant-4x-opus-rot180.json",
-          "file": "giant-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "giant-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "giant-spider",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "rot180": "giant-spider-4x-fable-rot180.json",
-          "file": "giant-spider-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "giant-spider-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "giant-spider-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "giant-spider-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "gingerbread",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "gingerbread-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "gingerbread-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "gingerbread-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "gingerbread-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "godzilla",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "godzilla-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "rot180": "godzilla-4x-haiku-rot180.json",
-          "file": "godzilla-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "godzilla-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "godzilla-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "golden-gate",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "golden-gate-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "golden-gate-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "golden-gate-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "golden-gate-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "golem",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "golem-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "golem-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "golem-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "golem-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "gorilla",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "gorilla-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "gorilla-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "gorilla-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "gorilla-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "griffin",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "griffin-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "griffin-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "griffin-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "griffin-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "grizzly",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "grizzly-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "grizzly-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "grizzly-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "grizzly-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "grogu",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "grogu-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "grogu-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "grogu-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "grogu-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "groot",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "groot-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "groot-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "groot-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "groot-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "helicopter",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "helicopter-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "helicopter-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "helicopter-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "helicopter-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "hulk",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "rot180": "hulk-4x-fable-rot180.json",
-          "file": "hulk-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "rot180": "hulk-4x-haiku-rot180.json",
-          "file": "hulk-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "hulk-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "rot180": "hulk-4x-sonnet-rot180.json",
-          "file": "hulk-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "hydra",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "hydra-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "hydra-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "hydra-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "hydra-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "iron-man",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "iron-man-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "rot180": "iron-man-4x-haiku-rot180.json",
-          "file": "iron-man-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "iron-man-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "rot180": "iron-man-4x-sonnet-rot180.json",
-          "file": "iron-man-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "jack-o-lantern",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "jack-o-lantern-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "jack-o-lantern-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "jack-o-lantern-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "jack-o-lantern-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "king-kong",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "rot180": "king-kong-4x-fable-rot180.json",
-          "file": "king-kong-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "rot180": "king-kong-4x-haiku-rot180.json",
-          "file": "king-kong-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "rot180": "king-kong-4x-opus-rot180.json",
-          "file": "king-kong-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "rot180": "king-kong-4x-sonnet-rot180.json",
-          "file": "king-kong-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "kirby",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "rot180": "kirby-4x-fable-rot180.json",
-          "file": "kirby-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "kirby-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "kirby-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "kirby-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "knight",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "knight-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "knight-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "rot180": "knight-4x-opus-rot180.json",
-          "file": "knight-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "knight-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "knight-vs-dragon",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "knight-vs-dragon-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "knight-vs-dragon-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "knight-vs-dragon-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "knight-vs-dragon-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "kraken",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "kraken-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "kraken-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "rot180": "kraken-4x-opus-rot180.json",
-          "file": "kraken-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "rot180": "kraken-4x-sonnet-rot180.json",
-          "file": "kraken-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "lighthouse",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "lighthouse-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "lighthouse-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "lighthouse-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "lighthouse-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "loch-ness",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "loch-ness-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "loch-ness-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "loch-ness-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "loch-ness-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "locomotive",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "locomotive-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "locomotive-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "locomotive-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "locomotive-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "mammoth",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "mammoth-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "mammoth-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "mammoth-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "mammoth-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "mario",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "rot180": "mario-4x-fable-rot180.json",
-          "file": "mario-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "mario-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "rot180": "mario-4x-opus-rot180.json",
-          "file": "mario-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "rot180": "mario-4x-sonnet-rot180.json",
-          "file": "mario-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "minion",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "rot180": "minion-4x-fable-rot180.json",
-          "file": "minion-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "minion-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "minion-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "minion-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "minotaur",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "minotaur-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "minotaur-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "rot180": "minotaur-4x-opus-rot180.json",
-          "file": "minotaur-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "minotaur-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "mjolnir",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "mjolnir-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "mjolnir-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "mjolnir-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "mjolnir-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "moai",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "moai-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "moai-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "moai-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "moai-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "monster-truck",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "monster-truck-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "monster-truck-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "monster-truck-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "monster-truck-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "mount-rushmore",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "mount-rushmore-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "rot180": "mount-rushmore-4x-haiku-rot180.json",
-          "file": "mount-rushmore-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "mount-rushmore-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "mount-rushmore-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "neuschwanstein",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "neuschwanstein-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "neuschwanstein-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "neuschwanstein-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "neuschwanstein-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "octopus",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "octopus-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "octopus-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "octopus-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "octopus-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "optimus-prime",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "optimus-prime-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "optimus-prime-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "optimus-prime-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "optimus-prime-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "pacman",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "rot180": "pacman-4x-fable-rot180.json",
-          "file": "pacman-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "pacman-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "pacman-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "pacman-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "pagoda",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "pagoda-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "pagoda-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "pagoda-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "pagoda-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "peacock",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "peacock-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "peacock-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "peacock-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "peacock-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "pegasus",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "pegasus-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "pegasus-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "pegasus-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "pegasus-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "phoenix",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "phoenix-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "phoenix-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "phoenix-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "rot180": "phoenix-4x-sonnet-rot180.json",
-          "file": "phoenix-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "pikachu",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "rot180": "pikachu-4x-fable-rot180.json",
-          "file": "pikachu-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "pikachu-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "pikachu-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "rot180": "pikachu-4x-sonnet-rot180.json",
-          "file": "pikachu-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "pirate-ship",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "pirate-ship-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "pirate-ship-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "pirate-ship-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "pirate-ship-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "pokeball",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "pokeball-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "pokeball-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "pokeball-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "pokeball-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "r2d2",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "r2d2-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "r2d2-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "r2d2-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "r2d2-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "sabertooth",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "sabertooth-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "sabertooth-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "sabertooth-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "sabertooth-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "santa-sleigh",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "santa-sleigh-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "santa-sleigh-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "santa-sleigh-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "santa-sleigh-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "scorpion",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "scorpion-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "scorpion-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "scorpion-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "scorpion-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "sea-serpent",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "sea-serpent-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "sea-serpent-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "sea-serpent-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "sea-serpent-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "shark",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "shark-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "shark-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "shark-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "rot180": "shark-4x-sonnet-rot180.json",
-          "file": "shark-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "shrek",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "rot180": "shrek-4x-fable-rot180.json",
-          "file": "shrek-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "shrek-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "rot180": "shrek-4x-opus-rot180.json",
-          "file": "shrek-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "rot180": "shrek-4x-sonnet-rot180.json",
-          "file": "shrek-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "sonic",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "sonic-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "sonic-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "sonic-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "sonic-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "space-shuttle",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "space-shuttle-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "space-shuttle-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "space-shuttle-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "space-shuttle-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "sphinx-giza",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "sphinx-giza-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "sphinx-giza-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "sphinx-giza-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "sphinx-giza-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "spider-man",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "spider-man-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "spider-man-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "rot180": "spider-man-4x-opus-rot180.json",
-          "file": "spider-man-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "spider-man-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "spongebob",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "spongebob-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "spongebob-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "spongebob-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "spongebob-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "statue-liberty",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "statue-liberty-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "statue-liberty-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "statue-liberty-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "statue-liberty-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "stonehenge",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "stonehenge-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "rot180": "stonehenge-4x-haiku-rot180.json",
-          "file": "stonehenge-4x-haiku.json"
-        },
-        "opus": {
-          "model": "opus",
-          "file": "stonehenge-4x-opus.json"
-        },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "stonehenge-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "stormtrooper",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "rot180": "stormtrooper-4x-fable-rot180.json",
-          "file": "stormtrooper-4x-fable.json"
-        },
         "haiku": {
           "model": "haiku",
-          "file": "stormtrooper-4x-haiku.json"
+          "file": "thor-haiku55.json"
         },
-        "opus": {
-          "model": "opus",
-          "file": "stormtrooper-4x-opus.json"
-        },
         "sonnet": {
           "model": "sonnet",
-          "file": "stormtrooper-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "submarine",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "submarine-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "submarine-4x-haiku.json"
+          "file": "thor-sonnet55.json"
         },
         "opus": {
           "model": "opus",
-          "file": "submarine-4x-opus.json"
+          "file": "thor-opus.json"
         },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "submarine-4x-sonnet.json"
+        "fable": {
+          "model": "fable",
+          "file": "thor-fable.json"
         }
       }
     },
     {
-      "key": "superman",
+      "key": "dragon-hoard",
       "models": {
-        "fable": {
-          "model": "fable",
-          "file": "superman-4x-fable.json"
-        },
         "haiku": {
           "model": "haiku",
-          "file": "superman-4x-haiku.json"
+          "file": "dragon-hoard-haiku55.json"
         },
-        "opus": {
-          "model": "opus",
-          "file": "superman-4x-opus.json"
-        },
         "sonnet": {
           "model": "sonnet",
-          "file": "superman-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "sydney-opera",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "sydney-opera-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "rot180": "sydney-opera-4x-haiku-rot180.json",
-          "file": "sydney-opera-4x-haiku.json"
+          "file": "dragon-hoard-sonnet55.json"
         },
         "opus": {
           "model": "opus",
-          "file": "sydney-opera-4x-opus.json"
+          "file": "dragon-hoard-opus.json"
         },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "sydney-opera-4x-sonnet.json"
+        "fable": {
+          "model": "fable",
+          "file": "dragon-hoard-fable.json"
         }
       }
     },
     {
-      "key": "taj-mahal",
+      "key": "lava-golem",
       "models": {
-        "fable": {
-          "model": "fable",
-          "file": "taj-mahal-4x-fable.json"
-        },
         "haiku": {
           "model": "haiku",
-          "file": "taj-mahal-4x-haiku.json"
+          "file": "lava-golem-haiku55.json"
         },
-        "opus": {
-          "model": "opus",
-          "file": "taj-mahal-4x-opus.json"
-        },
         "sonnet": {
           "model": "sonnet",
-          "file": "taj-mahal-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "tank",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "tank-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "tank-4x-haiku.json"
+          "file": "lava-golem-sonnet55.json"
         },
         "opus": {
           "model": "opus",
-          "file": "tank-4x-opus.json"
+          "file": "lava-golem-opus.json"
         },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "tank-4x-sonnet.json"
+        "fable": {
+          "model": "fable",
+          "file": "lava-golem-fable.json"
         }
       }
     },
     {
-      "key": "terminator",
+      "key": "forge",
       "models": {
-        "fable": {
-          "model": "fable",
-          "file": "terminator-4x-fable.json"
-        },
         "haiku": {
           "model": "haiku",
-          "rot180": "terminator-4x-haiku-rot180.json",
-          "file": "terminator-4x-haiku.json"
+          "file": "forge-haiku55.json"
         },
-        "opus": {
-          "model": "opus",
-          "file": "terminator-4x-opus.json"
-        },
         "sonnet": {
           "model": "sonnet",
-          "file": "terminator-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "thanos",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "thanos-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "thanos-4x-haiku.json"
+          "file": "forge-sonnet55.json"
         },
         "opus": {
           "model": "opus",
-          "file": "thanos-4x-opus.json"
+          "file": "forge-opus.json"
         },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "thanos-4x-sonnet.json"
+        "fable": {
+          "model": "fable",
+          "file": "forge-fable.json"
         }
       }
     },
     {
-      "key": "treasure-chest",
+      "key": "jack-o-lantern-n",
       "models": {
-        "fable": {
-          "model": "fable",
-          "file": "treasure-chest-4x-fable.json"
-        },
         "haiku": {
           "model": "haiku",
-          "file": "treasure-chest-4x-haiku.json"
+          "file": "jack-o-lantern-n-haiku55.json"
         },
-        "opus": {
-          "model": "opus",
-          "file": "treasure-chest-4x-opus.json"
-        },
         "sonnet": {
           "model": "sonnet",
-          "file": "treasure-chest-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "trebuchet",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "trebuchet-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "trebuchet-4x-haiku.json"
+          "file": "jack-o-lantern-n-sonnet55.json"
         },
         "opus": {
           "model": "opus",
-          "file": "trebuchet-4x-opus.json"
+          "file": "jack-o-lantern-n-opus.json"
         },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "trebuchet-4x-sonnet.json"
+        "fable": {
+          "model": "fable",
+          "file": "jack-o-lantern-n-fable.json"
         }
       }
     },
     {
-      "key": "trex",
+      "key": "wizard-fireball",
       "models": {
-        "fable": {
-          "model": "fable",
-          "file": "trex-4x-fable.json"
-        },
         "haiku": {
           "model": "haiku",
-          "rot180": "trex-4x-haiku-rot180.json",
-          "file": "trex-4x-haiku.json"
+          "file": "wizard-fireball-haiku55.json"
         },
-        "opus": {
-          "model": "opus",
-          "file": "trex-4x-opus.json"
-        },
         "sonnet": {
           "model": "sonnet",
-          "rot180": "trex-4x-sonnet-rot180.json",
-          "file": "trex-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "trex-jeep",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "rot180": "trex-jeep-4x-fable-rot180.json",
-          "file": "trex-jeep-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "trex-jeep-4x-haiku.json"
+          "file": "wizard-fireball-sonnet55.json"
         },
         "opus": {
           "model": "opus",
-          "file": "trex-jeep-4x-opus.json"
+          "file": "wizard-fireball-opus.json"
         },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "trex-jeep-4x-sonnet.json"
+        "fable": {
+          "model": "fable",
+          "file": "wizard-fireball-fable.json"
         }
       }
     },
     {
-      "key": "troll",
+      "key": "lighthouse-n",
       "models": {
-        "fable": {
-          "model": "fable",
-          "rot180": "troll-4x-fable-rot180.json",
-          "file": "troll-4x-fable.json"
-        },
         "haiku": {
           "model": "haiku",
-          "file": "troll-4x-haiku.json"
+          "file": "lighthouse-n-haiku55.json"
         },
-        "opus": {
-          "model": "opus",
-          "file": "troll-4x-opus.json"
-        },
         "sonnet": {
           "model": "sonnet",
-          "file": "troll-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "unicorn",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "unicorn-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "unicorn-4x-haiku.json"
+          "file": "lighthouse-n-sonnet55.json"
         },
         "opus": {
           "model": "opus",
-          "file": "unicorn-4x-opus.json"
+          "file": "lighthouse-n-opus.json"
         },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "unicorn-4x-sonnet.json"
+        "fable": {
+          "model": "fable",
+          "file": "lighthouse-n-fable.json"
         }
       }
     },
     {
-      "key": "venom",
+      "key": "dragon-fire",
       "models": {
-        "fable": {
-          "model": "fable",
-          "file": "venom-4x-fable.json"
-        },
         "haiku": {
           "model": "haiku",
-          "file": "venom-4x-haiku.json"
+          "file": "dragon-fire-haiku55.json"
         },
-        "opus": {
-          "model": "opus",
-          "file": "venom-4x-opus.json"
-        },
         "sonnet": {
           "model": "sonnet",
-          "file": "venom-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "viking-longship",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "viking-longship-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "viking-longship-4x-haiku.json"
+          "file": "dragon-fire-sonnet55.json"
         },
         "opus": {
           "model": "opus",
-          "file": "viking-longship-4x-opus.json"
+          "file": "dragon-fire-opus.json"
         },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "viking-longship-4x-sonnet.json"
+        "fable": {
+          "model": "fable",
+          "file": "dragon-fire-fable.json"
         }
       }
     },
     {
-      "key": "volcano",
+      "key": "haunted-house",
       "models": {
-        "fable": {
-          "model": "fable",
-          "file": "volcano-4x-fable.json"
-        },
         "haiku": {
           "model": "haiku",
-          "file": "volcano-4x-haiku.json"
+          "file": "haunted-house-haiku55.json"
         },
-        "opus": {
-          "model": "opus",
-          "file": "volcano-4x-opus.json"
-        },
         "sonnet": {
           "model": "sonnet",
-          "file": "volcano-4x-sonnet.json"
-        }
-      }
-    },
-    {
-      "key": "wall-e",
-      "models": {
-        "fable": {
-          "model": "fable",
-          "file": "wall-e-4x-fable.json"
-        },
-        "haiku": {
-          "model": "haiku",
-          "file": "wall-e-4x-haiku.json"
+          "file": "haunted-house-sonnet55.json"
         },
         "opus": {
           "model": "opus",
-          "file": "wall-e-4x-opus.json"
+          "file": "haunted-house-opus.json"
         },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "wall-e-4x-sonnet.json"
+        "fable": {
+          "model": "fable",
+          "file": "haunted-house-fable.json"
         }
       }
     },
     {
-      "key": "wendigo",
+      "key": "eye-of-sauron",
       "models": {
-        "fable": {
-          "model": "fable",
-          "file": "wendigo-4x-fable.json"
-        },
         "haiku": {
           "model": "haiku",
-          "file": "wendigo-4x-haiku.json"
+          "file": "eye-of-sauron-haiku55.json"
         },
+        "sonnet": {
+          "model": "sonnet",
+          "file": "eye-of-sauron-sonnet55.json"
+        },
         "opus": {
           "model": "opus",
-          "file": "wendigo-4x-opus.json"
+          "file": "eye-of-sauron-opus.json"
         },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "wendigo-4x-sonnet.json"
+        "fable": {
+          "model": "fable",
+          "file": "eye-of-sauron-fable.json"
         }
       }
     },
     {
-      "key": "werewolf",
+      "key": "zeus",
       "models": {
-        "fable": {
-          "model": "fable",
-          "file": "werewolf-4x-fable.json"
-        },
         "haiku": {
           "model": "haiku",
-          "file": "werewolf-4x-haiku.json"
+          "file": "zeus-haiku55.json"
+        },
+        "sonnet": {
+          "model": "sonnet",
+          "file": "zeus-sonnet55.json"
         },
         "opus": {
           "model": "opus",
-          "file": "werewolf-4x-opus.json"
+          "file": "zeus-opus.json"
         },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "werewolf-4x-sonnet.json"
+        "fable": {
+          "model": "fable",
+          "file": "zeus-fable.json"
         }
       }
     },
     {
-      "key": "wizard-duel",
+      "key": "ghost-rider",
       "models": {
-        "fable": {
-          "model": "fable",
-          "file": "wizard-duel-4x-fable.json"
-        },
         "haiku": {
           "model": "haiku",
-          "file": "wizard-duel-4x-haiku.json"
+          "file": "ghost-rider-haiku55.json"
         },
+        "sonnet": {
+          "model": "sonnet",
+          "file": "ghost-rider-sonnet55.json"
+        },
         "opus": {
           "model": "opus",
-          "file": "wizard-duel-4x-opus.json"
+          "file": "ghost-rider-opus.json"
         },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "wizard-duel-4x-sonnet.json"
+        "fable": {
+          "model": "fable",
+          "file": "ghost-rider-fable.json"
         }
       }
     },
     {
-      "key": "wizard-tower",
+      "key": "viking-funeral",
       "models": {
-        "fable": {
-          "model": "fable",
-          "file": "wizard-tower-4x-fable.json"
-        },
         "haiku": {
           "model": "haiku",
-          "file": "wizard-tower-4x-haiku.json"
+          "file": "viking-funeral-haiku55.json"
+        },
+        "sonnet": {
+          "model": "sonnet",
+          "file": "viking-funeral-sonnet55.json"
         },
         "opus": {
           "model": "opus",
-          "file": "wizard-tower-4x-opus.json"
+          "file": "viking-funeral-opus.json"
         },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "wizard-tower-4x-sonnet.json"
+        "fable": {
+          "model": "fable",
+          "file": "viking-funeral-fable.json"
         }
       }
     },
     {
-      "key": "x-wing",
+      "key": "rocket-launch",
       "models": {
-        "fable": {
-          "model": "fable",
-          "file": "x-wing-4x-fable.json"
-        },
         "haiku": {
           "model": "haiku",
-          "file": "x-wing-4x-haiku.json"
+          "file": "rocket-launch-haiku55.json"
         },
+        "sonnet": {
+          "model": "sonnet",
+          "file": "rocket-launch-sonnet55.json"
+        },
         "opus": {
           "model": "opus",
-          "file": "x-wing-4x-opus.json"
+          "file": "rocket-launch-opus.json"
         },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "x-wing-4x-sonnet.json"
+        "fable": {
+          "model": "fable",
+          "file": "rocket-launch-fable.json"
         }
       }
     },
     {
-      "key": "xenomorph",
+      "key": "cyber-samurai",
       "models": {
-        "fable": {
-          "model": "fable",
-          "file": "xenomorph-4x-fable.json"
-        },
         "haiku": {
           "model": "haiku",
-          "file": "xenomorph-4x-haiku.json"
+          "file": "cyber-samurai-haiku55.json"
+        },
+        "sonnet": {
+          "model": "sonnet",
+          "file": "cyber-samurai-sonnet55.json"
         },
         "opus": {
           "model": "opus",
-          "file": "xenomorph-4x-opus.json"
+          "file": "cyber-samurai-opus.json"
         },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "xenomorph-4x-sonnet.json"
+        "fable": {
+          "model": "fable",
+          "file": "cyber-samurai-fable.json"
         }
       }
     },
     {
-      "key": "yeti",
+      "key": "jungle-temple",
       "models": {
-        "fable": {
-          "model": "fable",
-          "rot180": "yeti-4x-fable-rot180.json",
-          "file": "yeti-4x-fable.json"
-        },
         "haiku": {
           "model": "haiku",
-          "file": "yeti-4x-haiku.json"
+          "file": "jungle-temple-haiku55.json"
         },
+        "sonnet": {
+          "model": "sonnet",
+          "file": "jungle-temple-sonnet55.json"
+        },
         "opus": {
           "model": "opus",
-          "file": "yeti-4x-opus.json"
+          "file": "jungle-temple-opus.json"
         },
-        "sonnet": {
-          "model": "sonnet",
-          "file": "yeti-4x-sonnet.json"
+        "fable": {
+          "model": "fable",
+          "file": "jungle-temple-fable.json"
         }
       }
     },
     {
-      "key": "yoda",
+      "key": "bowser",
       "models": {
-        "fable": {
-          "model": "fable",
-          "file": "yoda-4x-fable.json"
-        },
         "haiku": {
           "model": "haiku",
-          "file": "yoda-4x-haiku.json"
+          "file": "bowser-haiku55.json"
+        },
+        "sonnet": {
+          "model": "sonnet",
+          "file": "bowser-sonnet55.json"
         },
         "opus": {
           "model": "opus",
-          "rot180": "yoda-4x-opus-rot180.json",
-          "file": "yoda-4x-opus.json"
+          "file": "bowser-opus.json"
         },
-        "sonnet": {
-          "model": "sonnet",
-          "rot180": "yoda-4x-sonnet-rot180.json",
-          "file": "yoda-4x-sonnet.json"
+        "fable": {
+          "model": "fable",
+          "file": "bowser-fable.json"
         }
       }
     }
   ],
-  "standalone": [
-    {
-      "key": "alien-temple",
-      "file": "alien-temple.json"
-    },
-    {
-      "key": "asgard-bifrost",
-      "file": "asgard-bifrost.json"
-    },
-    {
-      "key": "at-at-walker",
-      "file": "at-at-walker.json"
-    },
-    {
-      "key": "balrog",
-      "file": "balrog.json"
-    },
-    {
-      "key": "bowsers-castle",
-      "file": "bowsers-castle.json"
-    },
-    {
-      "key": "charizard",
-      "file": "charizard.json"
-    },
-    {
-      "key": "colosseum",
-      "file": "colosseum.json"
-    },
-    {
-      "key": "crashed-ufo",
-      "file": "crashed-ufo.json"
-    },
-    {
-      "key": "death-star",
-      "file": "death-star.json"
-    },
-    {
-      "key": "demogorgon",
-      "file": "demogorgon.json"
-    },
-    {
-      "key": "dracula-castle",
-      "file": "dracula-castle.json"
-    },
-    {
-      "key": "dragon-attacking",
-      "file": "dragon-attacking.json"
-    },
-    {
-      "key": "dragon-tower",
-      "file": "dragon-tower.json"
-    },
-    {
-      "key": "dragons-fighting",
-      "file": "dragons-fighting.json"
-    },
-    {
-      "key": "dutch-windmill",
-      "file": "dutch-windmill.json"
-    },
-    {
-      "key": "eiffel-tower",
-      "file": "eiffel-tower.json"
-    },
-    {
-      "key": "frieren",
-      "file": "frieren.json"
-    },
-    {
-      "key": "frozen-citadel",
-      "file": "frozen-citadel.json"
-    },
-    {
-      "key": "glass-pagoda",
-      "file": "glass-pagoda.json"
-    },
-    {
-      "key": "golden-gate-4x-haiku-rot270",
-      "file": "golden-gate-4x-haiku-rot270.json"
-    },
-    {
-      "key": "greek-parthenon",
-      "file": "greek-parthenon.json"
-    },
-    {
-      "key": "hogwarts",
-      "file": "hogwarts.json"
-    },
-    {
-      "key": "hogwarts-big",
-      "file": "hogwarts-big.json"
-    },
-    {
-      "key": "hogwarts-express",
-      "file": "hogwarts-express.json"
-    },
-    {
-      "key": "iron-throne",
-      "file": "iron-throne.json"
-    },
-    {
-      "key": "knight-4x-fable-rot90",
-      "file": "knight-4x-fable-rot90.json"
-    },
-    {
-      "key": "knight-4x-sonnet-rot90",
-      "file": "knight-4x-sonnet-rot90.json"
-    },
-    {
-      "key": "knight-statue",
-      "file": "knight-statue.json"
-    },
-    {
-      "key": "leaning-tower-pisa",
-      "file": "leaning-tower-pisa.json"
-    },
-    {
-      "key": "lighthouse-on-cliff",
-      "file": "lighthouse-on-cliff.json"
-    },
-    {
-      "key": "mahoraga",
-      "file": "mahoraga.json"
-    },
-    {
-      "key": "master-sword",
-      "file": "master-sword.json"
-    },
-    {
-      "key": "material-test",
-      "file": "material-test.json"
-    },
-    {
-      "key": "mech-robot",
-      "file": "mech-robot.json"
-    },
-    {
-      "key": "millennium-falcon",
-      "file": "millennium-falcon.json"
-    },
-    {
-      "key": "minas-tirith",
-      "file": "minas-tirith.json"
-    },
-    {
-      "key": "moai",
-      "file": "moai.json"
-    },
-    {
-      "key": "naruto-kurama",
-      "file": "naruto-kurama.json"
-    },
-    {
-      "key": "octopus",
-      "file": "octopus.json"
-    },
-    {
-      "key": "pacman-4x-sonnet-rot270",
-      "file": "pacman-4x-sonnet-rot270.json"
-    },
-    {
-      "key": "pikachu",
-      "file": "pikachu.json"
-    },
-    {
-      "key": "pikachu-pal-opus",
-      "file": "pikachu-pal-opus.json"
-    },
-    {
-      "key": "pirate-ship",
-      "file": "pirate-ship.json"
-    },
-    {
-      "key": "pyramid",
-      "file": "pyramid.json"
-    },
-    {
-      "key": "rocinante",
-      "file": "rocinante.json"
-    },
-    {
-      "key": "ruined-cathedral",
-      "file": "ruined-cathedral.json"
-    },
-    {
-      "key": "ruined-cathedral-fable",
-      "file": "ruined-cathedral-fable.json"
-    },
-    {
-      "key": "saturn-v-rocket",
-      "file": "saturn-v-rocket.json"
-    },
-    {
-      "key": "sea-serpent-4x-fable-rot90",
-      "file": "sea-serpent-4x-fable-rot90.json"
-    },
-    {
-      "key": "shark-4x-fable-rot90",
-      "file": "shark-4x-fable-rot90.json"
-    },
-    {
-      "key": "shark-4x-haiku-rot270",
-      "file": "shark-4x-haiku-rot270.json"
-    },
-    {
-      "key": "shark-4x-opus-rot90",
-      "file": "shark-4x-opus-rot90.json"
-    },
-    {
-      "key": "sonic-pal-opus",
-      "file": "sonic-pal-opus.json"
-    },
-    {
-      "key": "statue-of-liberty",
-      "file": "statue-of-liberty.json"
-    },
-    {
-      "key": "stonehenge",
-      "file": "stonehenge.json"
-    },
-    {
-      "key": "sunken-pirate-ship",
-      "file": "sunken-pirate-ship.json"
-    },
-    {
-      "key": "t-rex",
-      "file": "t-rex.json"
-    },
-    {
-      "key": "taj-mahal",
-      "file": "taj-mahal.json"
-    },
-    {
-      "key": "taj-mahal-4x-haiku-rot90",
-      "file": "taj-mahal-4x-haiku-rot90.json"
-    },
-    {
-      "key": "test-house",
-      "file": "test-house.json"
-    },
-    {
-      "key": "thanos-pal-opus",
-      "file": "thanos-pal-opus.json"
-    },
-    {
-      "key": "thousand-sunny",
-      "file": "thousand-sunny.json"
-    },
-    {
-      "key": "trex-jeep-4x-haiku-rot270",
-      "file": "trex-jeep-4x-haiku-rot270.json"
-    },
-    {
-      "key": "trex-jeep-4x-sonnet-rot270",
-      "file": "trex-jeep-4x-sonnet-rot270.json"
-    },
-    {
-      "key": "unicorn-4x-haiku-rot270",
-      "file": "unicorn-4x-haiku-rot270.json"
-    },
-    {
-      "key": "unicorn-4x-sonnet-rot270",
-      "file": "unicorn-4x-sonnet-rot270.json"
-    },
-    {
-      "key": "uss-enterprise",
-      "file": "uss-enterprise.json"
-    },
-    {
-      "key": "viewer-index",
-      "file": "viewer-index.json"
-    },
-    {
-      "key": "volcano",
-      "file": "volcano.json"
-    },
-    {
-      "key": "werewolf-4x-fable-rot90",
-      "file": "werewolf-4x-fable-rot90.json"
-    },
-    {
-      "key": "werewolf-4x-haiku-rot270",
-      "file": "werewolf-4x-haiku-rot270.json"
-    },
-    {
-      "key": "werewolf-4x-opus-rot270",
-      "file": "werewolf-4x-opus-rot270.json"
-    },
-    {
-      "key": "werewolf-4x-sonnet-rot270",
-      "file": "werewolf-4x-sonnet-rot270.json"
-    },
-    {
-      "key": "wizard-tower",
-      "file": "wizard-tower.json"
-    },
-    {
-      "key": "world-tree",
-      "file": "world-tree.json"
-    }
-  ]
+  "standalone": []
 }

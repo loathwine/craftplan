@@ -100,7 +100,12 @@ const VIDEO_IDS = {
   'monastery': 'mzbIkHAxLWk', 'viking-winter': '7jv9T-E1_cc', 'ski-jumper': 'LbmwLH850NY',
   'moose': 'w7aA2CDrTrA', 'st-basils': 'hfR0q2aN_GI', 'frost-phoenix': 'hXdW8QotDj0',
   'icebreaker': 'B-k6toYdrnA', 'aurora-cabin': 'yesNoQd6KBs', 'hockey-player': 'v6PRpbXdQ_w',
-  'woolly-rhino': 'bb18KD9Grn4', 'snow-monkey': 'uVUlU7rG2kc', 'snowmobile': 'NV0cl4oIJk0',
+  'woolly-rhino': 'bb18KD9Grn4', 'snow-monkey': 'uVUlU7rG2kc', 'snowmobile': 'NV0cl4oIJk0',  // Christmas run (12-13..12-25). Lucia is the first "one model at a time" Short.
+  'xmas-lucia': 'FTnkN8SplMM', 'xmas-snowman': 'J3gryKMnOAw', 'xmas-nutcracker': '2eL2NUbTlDA',
+  'xmas-gingerbread-house': '3jXvqD1vtyE', 'xmas-krampus': 'rqn96tZSNRY', 'xmas-yule-goat': 'EpEY6BzW7Xs',
+  'xmas-angel': 'hWovjNrPPBc', 'xmas-polar-bear': 'gKLqbSS510M', 'xmas-elf': '0j57a-i-Vm0',
+  'xmas-workshop': 'SMZ-1JN0yH4', 'xmas-tree': 'TQVG0yhLKiI', 'xmas-santa-chimney': '_U4pf2slFk0',
+  'xmas-nativity': 'B_6ZsILHmBM',
 };
 
 const titleFor = (key) => {

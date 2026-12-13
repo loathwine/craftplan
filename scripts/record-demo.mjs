@@ -90,7 +90,7 @@ const staticServer = http.createServer((req, res) => {
 const STATIC_PORT = await new Promise((r) => staticServer.listen(0, () => r(staticServer.address().port)));
 // Forward shorts/orbit URL params from CLI flags. Any value not set gets
 // the recorder's default behaviour.
-const FORWARD_PARAMS = ['single', 'chunks', 'dur', 'orbitR', 'orbitH', 'camY', 'sweep', 'cx', 'cz', 'order', 'buildFrac', 'weather', 'cam', 'camStyle', 'promptText', 'faceAngleDeg', 'moonlight', 'fluids', 'winter'];
+const FORWARD_PARAMS = ['single', 'chunks', 'dur', 'orbitR', 'orbitH', 'camY', 'sweep', 'cx', 'cz', 'order', 'buildFrac', 'weather', 'cam', 'camStyle', 'promptText', 'faceAngleDeg', 'moonlight', 'fluids', 'winter', 'camVariant', 'bot', 'botColor', 'botScale', 'hideBot'];
 // A single-build shot's camera move is timed by ?dur=, so --duration has to
 // reach the page too or the capture length and the shot length disagree.
 if (argv.single && argv.dur == null && ARG_DURATION != null) argv.dur = String(ARG_DURATION);

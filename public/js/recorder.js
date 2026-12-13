@@ -102,20 +102,34 @@ function buildSyntheticManuscript(slug, params) {
   // angles after the build finishes (more cinematic but jumpier).
   const camMode = params.get('cam') || 'orbit';
   const camStyle = params.get('camStyle') || 'wide';
+  // 'cine' = hard cuts between several always-moving shots (wide, close-up,
+  // low hero, high, pull-back) framed from the build's bounding box.
+  // ?camVariant=0..3 picks a different shot list so consecutive clips of the
+  // same subject don't repeat the same moves.
+  const camVariant = Math.max(0, parseInt(params.get('camVariant')) || 0);
+  // Builder avatar: ?bot=<name tag> and ?botColor=<rrggbb shirt colour>.
+  const botName = params.get('bot') || 'Claude';
+  const botColor = /^[0-9a-f]{6}$/i.test(params.get('botColor') || '') ? parseInt(params.get('botColor'), 16) : null;
   // On-screen prompt overlay matching the full-manuscript style ("@Claude
   // build <thing>"). Set ?promptText=... or it falls back to the slug.
   const promptText = params.get('promptText') || prettifySlug(slug);
 
   return {
     fps: 30, width: W, height: H, chunks, weather,
-    avatars: {},
+    avatars: botColor != null ? { [botName]: { bodyColor: botColor } } : {},
     setup: [
       { type: 'clearAboveGround',
         min: [cx - 40, cz - 40], max: [cx + 40, cz + 40], topY: 90 },
+      // The cut camera comes in low and pulls far back, so trees have to go
+      // from a much wider area or they fill the lens.
+      ...(camMode === 'cine' ? [{ type: 'clearAboveGround',
+        min: [cx - 90, cz - 90], max: [cx + 90, cz + 90], above: 16 }] : []),
     ],
     shots: [{
       id: 'single-' + slug,
       duration: dur,
+      // ?hideBot=1: no builder avatar at all (finished-build beauty shots).
+      hideBot: params.get('hideBot') === '1',
       // YouTube-thumbnail-style title baked into the render: "I asked an
       // AI to build" (white) above "{noun}." (yellow). Old Shorts had this
       // and YouTube auto-picked it as the thumbnail; user had to hand-
@@ -130,7 +144,9 @@ function buildSyntheticManuscript(slug, params) {
         fadeIn: 0.4,
         fadeOut: 0.6,
       },
-      camera: camMode === 'orbit'
+      camera: camMode === 'cine'
+        ? { type: 'cine', groundY, faceAngle, variant: camVariant }
+        : camMode === 'orbit'
         ? {
             type: 'orbit',
             center: [cx, groundY + camY, cz],
@@ -150,9 +166,12 @@ function buildSyntheticManuscript(slug, params) {
         startT: 0,
         endT: buildSpan,
         order,
-        bot: 'Claude',
-        botRadius: orbitR * 0.5,
-        botHeight: orbitH,
+        bot: botName,
+        // Close-up shots need the builder near its block, not 25 cells out.
+        botRadius: camMode === 'cine' ? 9 : orbitR * 0.5,
+        botHeight: camMode === 'cine' ? 3 : orbitH,
+        // A life-size builder is a few pixels tall next to a 40-block build.
+        botScale: camMode === 'cine' ? num('botScale', 2.5) : 1,
       },
     }],
     audioMarkers: [],
@@ -291,9 +310,71 @@ function makeCameraPath(spec, duration) {
         return { pos: last.pos, look: last.look };
       };
     }
+    case 'cine':
+      throw new Error('cine camera needs the build bounds: use makeCineCamera()');
     default:
       throw new Error(`Unknown camera type: ${spec.type}`);
   }
+}
+
+// Cinematic cut camera. Each shot is a short move that never stops:
+//   a  [from,to] degrees around the build, 0 = its front face
+//   r  [from,to] distance, in units of D (the distance at which the whole
+//      build just fits a 9:16 frame)
+//   y  [from,to] camera height, in build heights above the ground
+//   l  [from,to] look-at height, in build heights
+//   w  relative duration
+// Three slow moves per clip (four felt hectic, user feedback 2026-12-13). The
+// first plays while the build goes up, so it stays wide; every list ends on
+// the front face.
+const CINE_SHOTS = [
+  [ { w: 2.4, a: [-40, -20], r: [1.0, 0.95],  y: [0.55, 0.6],  l: [0.42, 0.45] },
+    { w: 2.2, a: [25, 10],   r: [0.55, 0.5],  y: [0.72, 0.78], l: [0.72, 0.76] },
+    { w: 2.4, a: [10, -5],   r: [0.8, 1.0],   y: [0.5, 0.62],  l: [0.5, 0.5] } ],
+  [ { w: 2.4, a: [45, 25],   r: [1.05, 1.0],  y: [1.3, 1.1],   l: [0.35, 0.4] },
+    { w: 2.2, a: [-35, -18], r: [0.9, 0.85],  y: [0.15, 0.2],  l: [0.5, 0.55] },
+    { w: 2.4, a: [-15, 0],   r: [1.0, 0.85],  y: [0.4, 0.55],  l: [0.48, 0.52] } ],
+  [ { w: 2.4, a: [-15, 5],   r: [1.05, 1.0],  y: [0.3, 0.34],  l: [0.45, 0.48] },
+    { w: 2.2, a: [45, 28],   r: [0.6, 0.55],  y: [0.8, 0.72],  l: [0.66, 0.7] },
+    { w: 2.4, a: [-20, -5],  r: [0.8, 0.98],  y: [0.3, 0.45],  l: [0.52, 0.5] } ],
+  [ { w: 2.4, a: [40, 58],   r: [1.1, 1.0],   y: [0.8, 0.65],  l: [0.4, 0.45] },
+    { w: 2.2, a: [-45, -28], r: [0.52, 0.5],  y: [0.52, 0.58], l: [0.62, 0.68] },
+    { w: 2.4, a: [20, 5],    r: [0.9, 1.0],   y: [1.1, 0.85],  l: [0.42, 0.5] } ],
+];
+
+// bounds: { cx, cz, halfW, height } of the finished build.
+function makeCineCamera(spec, bounds, duration) {
+  const shots = CINE_SHOTS[spec.variant % CINE_SHOTS.length];
+  const g = spec.groundY;
+  const Hb = Math.max(8, bounds.height);
+  // 70° vertical FOV on a 9:16 frame is ~43° horizontal.
+  const D = Math.max(bounds.halfW / Math.tan(21.5 * Math.PI / 180), (Hb / 2) / Math.tan(35 * Math.PI / 180)) + 3;
+  const totalW = shots.reduce((n, s) => n + s.w, 0);
+  let t0 = 0;
+  const segs = shots.map((s) => { const seg = { ...s, t0, t1: t0 + duration * s.w / totalW }; t0 = seg.t1; return seg; });
+  return (t) => {
+    const seg = segs.find((s) => t < s.t1) || segs[segs.length - 1];
+    const f = clamp01((t - seg.t0) / Math.max(0.001, seg.t1 - seg.t0));
+    const a = spec.faceAngle + lerp(seg.a[0], seg.a[1], f) * Math.PI / 180;
+    const r = lerp(seg.r[0], seg.r[1], f) * D;
+    const x = bounds.cx + r * Math.cos(a), z = bounds.cz + r * Math.sin(a);
+    // Never dip into a hillside.
+    const y = Math.max(g + lerp(seg.y[0], seg.y[1], f) * Hb, terrainHeight(Math.round(x), Math.round(z)) + 3);
+    return { pos: [x, y, z], look: [bounds.cx, g + lerp(seg.l[0], seg.l[1], f) * Hb, bounds.cz] };
+  };
+}
+
+function buildBounds(events, fallback) {
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity, y1 = -Infinity, n = 0;
+  for (const e of events) {
+    if (!e.block) continue;
+    n++;
+    if (e.x < x0) x0 = e.x; if (e.x > x1) x1 = e.x;
+    if (e.z < z0) z0 = e.z; if (e.z > z1) z1 = e.z;
+    if (e.y > y1) y1 = e.y;
+  }
+  if (!n) return fallback;
+  return { cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, halfW: Math.max(x1 - x0, z1 - z0) / 2 + 1, height: y1 - fallback.groundY + 1 };
 }
 
 // ---------------------------------------------------------------------------
@@ -479,7 +560,8 @@ function compileBuild(buildSpec, planJson) {
       const ux = toCamX / len, uz = toCamZ / len;
       const perpX = -uz, perpZ = ux;
       const swing = Math.sin(localT * 0.5);
-      const front = radius * 0.6;
+      // Stay well clear of the lens when the camera is close to the block.
+      const front = Math.min(radius * 0.6, len * 0.25);
       const side = radius * 0.6 * swing;
       return {
         pos: [b.x + ux * front + perpX * side, b.y + heightOff, b.z + uz * front + perpZ * side],
@@ -492,7 +574,7 @@ function compileBuild(buildSpec, planJson) {
       look: [b.x, b.y, b.z],
     };
   }
-  return { events, botAt, botName: bot };
+  return { events, botAt, botName: bot, botScale: buildSpec.botScale ?? 1 };
 }
 
 // ---------------------------------------------------------------------------
@@ -583,7 +665,8 @@ export async function startRecorder() {
         for (let x = x0; x <= x1; x++) {
           for (let z = z0; z <= z1; z++) {
             const h = terrainHeight(x, z);
-            for (let y = h + 1; y <= topY; y++) bulk[`${x},${y},${z}`] = 0;
+            const top = op.above ? h + op.above : topY;
+            for (let y = h + 1; y <= top; y++) bulk[`${x},${y},${z}`] = 0;
           }
         }
       } else if (op.type === 'block') {
@@ -605,7 +688,7 @@ export async function startRecorder() {
       ...s,
       start,
       end: start + s.duration,
-      cameraFn: makeCameraPath(s.camera, s.duration),
+      cameraFn: s.camera.type === 'cine' ? null : makeCameraPath(s.camera, s.duration),
     };
     if (s.build) {
       const planJson = await fetchPlan(s.build.plan);
@@ -614,7 +697,12 @@ export async function startRecorder() {
       shot.appliedIdx = 0;
       shot.botFn = compiled.botAt;
       shot.botName = compiled.botName;
-      avatars.ensure(compiled.botName);
+      avatars.ensure(compiled.botName).scale.setScalar(compiled.botScale);
+    }
+    if (s.camera.type === 'cine') {
+      const o = s.build?.origin || [0, s.camera.groundY, 0];
+      const fallback = { cx: o[0], cz: o[2], halfW: 12, height: 20, groundY: s.camera.groundY };
+      shot.cameraFn = makeCineCamera(s.camera, buildBounds(shot.events || [], fallback), s.duration);
     }
     // Cached placements: { slug, origin, rotateY?, t? } drop a whole cached
     // plan into the shot's event list at an instant time (default 0.05).
@@ -698,7 +786,7 @@ export async function startRecorder() {
       av.position.set(bp[0], bp[1], bp[2]);
       const dx = bl[0] - bp[0], dz = bl[2] - bp[2];
       av.rotation.y = Math.atan2(dx, dz);
-      av.visible = true;
+      av.visible = !shot.hideBot;
       if (shot.botExpression) setExpression(av, shot.botExpression);
     }
 

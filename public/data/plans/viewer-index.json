@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-22T23:41:32.805Z",
+  "generatedAt": "2026-12-13T20:40:36.618Z",
   "models": [
     "haiku",
     "sonnet",
@@ -12,8 +12,516 @@
     "opus": "Opus 4.8",
     "fable": "Fable 5"
   },
-  "count": 170,
+  "count": 185,
   "subjects": [
+    {
+      "key": "xmas-rocking-horse",
+      "title": "a wooden rocking horse",
+      "labels": {
+        "haiku": "Haiku 5.5",
+        "sonnet": "Sonnet 5.5",
+        "opus": "Opus 5.5",
+        "fable": "Fable 5.2"
+      },
+      "night": true,
+      "models": {
+        "haiku": {
+          "file": "xmas-rocking-horse-haiku55.json",
+          "blocks": 861,
+          "rot": 0
+        },
+        "sonnet": {
+          "file": "xmas-rocking-horse-sonnet55.json",
+          "blocks": 3769,
+          "rot": 0
+        },
+        "opus": {
+          "file": "xmas-rocking-horse-opus.json",
+          "blocks": 3313,
+          "rot": 0
+        },
+        "fable": {
+          "file": "xmas-rocking-horse-fable.json",
+          "blocks": 2986,
+          "rot": 0
+        }
+      }
+    },
+    {
+      "key": "xmas-nativity",
+      "title": "a nativity scene in a stable under a bright star",
+      "youtube": "https://youtube.com/shorts/B_6ZsILHmBM",
+      "labels": {
+        "haiku": "Haiku 5.5",
+        "sonnet": "Sonnet 5.5",
+        "opus": "Opus 5.5",
+        "fable": "Fable 5.2"
+      },
+      "night": true,
+      "models": {
+        "haiku": {
+          "file": "xmas-nativity-haiku55.json",
+          "blocks": 2317,
+          "rot": 0
+        },
+        "sonnet": {
+          "file": "xmas-nativity-sonnet55.json",
+          "blocks": 3126,
+          "rot": 0
+        },
+        "opus": {
+          "file": "xmas-nativity-opus.json",
+          "blocks": 3364,
+          "rot": 0
+        },
+        "fable": {
+          "file": "xmas-nativity-fable.json",
+          "blocks": 3328,
+          "rot": 0
+        }
+      }
+    },
+    {
+      "key": "xmas-sleigh",
+      "title": "Santa's sleigh pulled by flying reindeer",
+      "labels": {
+        "haiku": "Haiku 5.5",
+        "sonnet": "Sonnet 5.5",
+        "opus": "Opus 5.5",
+        "fable": "Fable 5.2"
+      },
+      "night": true,
+      "models": {
+        "haiku": {
+          "file": "xmas-sleigh-haiku55.json",
+          "blocks": 2391,
+          "rot": 0
+        },
+        "sonnet": {
+          "file": "xmas-sleigh-sonnet55.json",
+          "blocks": 2713,
+          "rot": 0
+        },
+        "opus": {
+          "file": "xmas-sleigh-opus.json",
+          "blocks": 2779,
+          "rot": 0
+        },
+        "fable": {
+          "file": "xmas-sleigh-fable.json",
+          "blocks": 3466,
+          "rot": 0
+        }
+      }
+    },
+    {
+      "key": "xmas-elf",
+      "title": "a Christmas elf carrying a tower of presents",
+      "youtube": "https://youtube.com/shorts/0j57a-i-Vm0",
+      "labels": {
+        "haiku": "Haiku 5.5",
+        "sonnet": "Sonnet 5.5",
+        "opus": "Opus 5.5",
+        "fable": "Fable 5.2"
+      },
+      "night": true,
+      "models": {
+        "haiku": {
+          "file": "xmas-elf-haiku55.json",
+          "blocks": 1453,
+          "rot": 0
+        },
+        "sonnet": {
+          "file": "xmas-elf-sonnet55.json",
+          "blocks": 3693,
+          "rot": 0
+        },
+        "opus": {
+          "file": "xmas-elf-opus.json",
+          "blocks": 3397,
+          "rot": 0
+        },
+        "fable": {
+          "file": "xmas-elf-fable.json",
+          "blocks": 3346,
+          "rot": 0
+        }
+      }
+    },
+    {
+      "key": "xmas-polar-bear",
+      "title": "a polar bear wearing a Santa hat",
+      "youtube": "https://youtube.com/shorts/gKLqbSS510M",
+      "labels": {
+        "haiku": "Haiku 5.5",
+        "sonnet": "Sonnet 5.5",
+        "opus": "Opus 5.5",
+        "fable": "Fable 5.2"
+      },
+      "night": true,
+      "models": {
+        "haiku": {
+          "file": "xmas-polar-bear-haiku55.json",
+          "blocks": 4605,
+          "rot": 0
+        },
+        "sonnet": {
+          "file": "xmas-polar-bear-sonnet55.json",
+          "blocks": 3801,
+          "rot": 0
+        },
+        "opus": {
+          "file": "xmas-polar-bear-opus.json",
+          "blocks": 3443,
+          "rot": 0
+        },
+        "fable": {
+          "file": "xmas-polar-bear-fable.json",
+          "blocks": 2181,
+          "rot": 0
+        }
+      }
+    },
+    {
+      "key": "xmas-angel",
+      "title": "a Christmas angel blowing a trumpet",
+      "youtube": "https://youtube.com/shorts/hWovjNrPPBc",
+      "labels": {
+        "haiku": "Haiku 5.5",
+        "sonnet": "Sonnet 5.5",
+        "opus": "Opus 5.5",
+        "fable": "Fable 5.2"
+      },
+      "night": true,
+      "models": {
+        "haiku": {
+          "file": "xmas-angel-haiku55.json",
+          "blocks": 2565,
+          "rot": 0
+        },
+        "sonnet": {
+          "file": "xmas-angel-sonnet55.json",
+          "blocks": 3563,
+          "rot": 0
+        },
+        "opus": {
+          "file": "xmas-angel-opus.json",
+          "blocks": 3012,
+          "rot": 0
+        },
+        "fable": {
+          "file": "xmas-angel-fable.json",
+          "blocks": 3459,
+          "rot": 0
+        }
+      }
+    },
+    {
+      "key": "xmas-workshop",
+      "title": "Santa's workshop at the North Pole",
+      "youtube": "https://youtube.com/shorts/SMZ-1JN0yH4",
+      "labels": {
+        "haiku": "Haiku 5.5",
+        "sonnet": "Sonnet 5.5",
+        "opus": "Opus 5.5",
+        "fable": "Fable 5.2"
+      },
+      "night": true,
+      "models": {
+        "haiku": {
+          "file": "xmas-workshop-haiku55.json",
+          "blocks": 3197,
+          "rot": 0
+        },
+        "sonnet": {
+          "file": "xmas-workshop-sonnet55.json",
+          "blocks": 4209,
+          "rot": 0
+        },
+        "opus": {
+          "file": "xmas-workshop-opus.json",
+          "blocks": 4005,
+          "rot": 0
+        },
+        "fable": {
+          "file": "xmas-workshop-fable.json",
+          "blocks": 3690,
+          "rot": 0
+        }
+      }
+    },
+    {
+      "key": "xmas-santa-chimney",
+      "title": "Santa Claus climbing down a chimney",
+      "youtube": "https://youtube.com/shorts/_U4pf2slFk0",
+      "labels": {
+        "haiku": "Haiku 5.5",
+        "sonnet": "Sonnet 5.5",
+        "opus": "Opus 5.5",
+        "fable": "Fable 5.2"
+      },
+      "night": true,
+      "models": {
+        "haiku": {
+          "file": "xmas-santa-chimney-haiku55.json",
+          "blocks": 1938,
+          "rot": 0
+        },
+        "sonnet": {
+          "file": "xmas-santa-chimney-sonnet55.json",
+          "blocks": 3980,
+          "rot": 0
+        },
+        "opus": {
+          "file": "xmas-santa-chimney-opus.json",
+          "blocks": 3623,
+          "rot": 0
+        },
+        "fable": {
+          "file": "xmas-santa-chimney-fable.json",
+          "blocks": 3672,
+          "rot": 0
+        }
+      }
+    },
+    {
+      "key": "xmas-yule-goat",
+      "title": "a giant straw Yule goat",
+      "youtube": "https://youtube.com/shorts/EpEY6BzW7Xs",
+      "labels": {
+        "haiku": "Haiku 5.5",
+        "sonnet": "Sonnet 5.5",
+        "opus": "Opus 5.5",
+        "fable": "Fable 5.2"
+      },
+      "night": true,
+      "models": {
+        "haiku": {
+          "file": "xmas-yule-goat-haiku55.json",
+          "blocks": 2532,
+          "rot": 0
+        },
+        "sonnet": {
+          "file": "xmas-yule-goat-sonnet55.json",
+          "blocks": 3253,
+          "rot": 0
+        },
+        "opus": {
+          "file": "xmas-yule-goat-opus.json",
+          "blocks": 2722,
+          "rot": 0
+        },
+        "fable": {
+          "file": "xmas-yule-goat-fable.json",
+          "blocks": 3546,
+          "rot": 0
+        }
+      }
+    },
+    {
+      "key": "xmas-krampus",
+      "title": "Krampus",
+      "youtube": "https://youtube.com/shorts/rqn96tZSNRY",
+      "labels": {
+        "haiku": "Haiku 5.5",
+        "sonnet": "Sonnet 5.5",
+        "opus": "Opus 5.5",
+        "fable": "Fable 5.2"
+      },
+      "night": true,
+      "models": {
+        "haiku": {
+          "file": "xmas-krampus-haiku55.json",
+          "blocks": 3424,
+          "rot": 0
+        },
+        "sonnet": {
+          "file": "xmas-krampus-sonnet55.json",
+          "blocks": 3807,
+          "rot": 0
+        },
+        "opus": {
+          "file": "xmas-krampus-opus.json",
+          "blocks": 3923,
+          "rot": 0
+        },
+        "fable": {
+          "file": "xmas-krampus-fable.json",
+          "blocks": 3794,
+          "rot": 0
+        }
+      }
+    },
+    {
+      "key": "xmas-gingerbread-house",
+      "title": "a gingerbread house",
+      "youtube": "https://youtube.com/shorts/3jXvqD1vtyE",
+      "labels": {
+        "haiku": "Haiku 5.5",
+        "sonnet": "Sonnet 5.5",
+        "opus": "Opus 5.5",
+        "fable": "Fable 5.2"
+      },
+      "night": true,
+      "models": {
+        "haiku": {
+          "file": "xmas-gingerbread-house-haiku55.json",
+          "blocks": 2273,
+          "rot": 0
+        },
+        "sonnet": {
+          "file": "xmas-gingerbread-house-sonnet55.json",
+          "blocks": 3428,
+          "rot": 0
+        },
+        "opus": {
+          "file": "xmas-gingerbread-house-opus.json",
+          "blocks": 3188,
+          "rot": 0
+        },
+        "fable": {
+          "file": "xmas-gingerbread-house-fable.json",
+          "blocks": 2952,
+          "rot": 0
+        }
+      }
+    },
+    {
+      "key": "xmas-nutcracker",
+      "title": "a nutcracker soldier",
+      "youtube": "https://youtube.com/shorts/2eL2NUbTlDA",
+      "labels": {
+        "haiku": "Haiku 5.5",
+        "sonnet": "Sonnet 5.5",
+        "opus": "Opus 5.5",
+        "fable": "Fable 5.2"
+      },
+      "night": true,
+      "models": {
+        "haiku": {
+          "file": "xmas-nutcracker-haiku55.json",
+          "blocks": 3373,
+          "rot": 0
+        },
+        "sonnet": {
+          "file": "xmas-nutcracker-sonnet55.json",
+          "blocks": 3223,
+          "rot": 0
+        },
+        "opus": {
+          "file": "xmas-nutcracker-opus.json",
+          "blocks": 3597,
+          "rot": 0
+        },
+        "fable": {
+          "file": "xmas-nutcracker-fable.json",
+          "blocks": 3118,
+          "rot": 0
+        }
+      }
+    },
+    {
+      "key": "xmas-snowman",
+      "title": "a snowman with a top hat and a carrot nose",
+      "youtube": "https://youtube.com/shorts/J3gryKMnOAw",
+      "labels": {
+        "haiku": "Haiku 5.5",
+        "sonnet": "Sonnet 5.5",
+        "opus": "Opus 5.5",
+        "fable": "Fable 5.2"
+      },
+      "night": true,
+      "models": {
+        "haiku": {
+          "file": "xmas-snowman-haiku55.json",
+          "blocks": 2390,
+          "rot": 0
+        },
+        "sonnet": {
+          "file": "xmas-snowman-sonnet55.json",
+          "blocks": 3642,
+          "rot": 0
+        },
+        "opus": {
+          "file": "xmas-snowman-opus.json",
+          "blocks": 4006,
+          "rot": 0
+        },
+        "fable": {
+          "file": "xmas-snowman-fable.json",
+          "blocks": 3428,
+          "rot": 0
+        }
+      }
+    },
+    {
+      "key": "xmas-tree",
+      "title": "a decorated Christmas tree with a star on top",
+      "youtube": "https://youtube.com/shorts/TQVG0yhLKiI",
+      "labels": {
+        "haiku": "Haiku 5.5",
+        "sonnet": "Sonnet 5.5",
+        "opus": "Opus 5.5",
+        "fable": "Fable 5.2"
+      },
+      "night": true,
+      "models": {
+        "haiku": {
+          "file": "xmas-tree-haiku55.json",
+          "blocks": 3118,
+          "rot": 0
+        },
+        "sonnet": {
+          "file": "xmas-tree-sonnet55.json",
+          "blocks": 3250,
+          "rot": 0
+        },
+        "opus": {
+          "file": "xmas-tree-opus.json",
+          "blocks": 3493,
+          "rot": 0
+        },
+        "fable": {
+          "file": "xmas-tree-fable.json",
+          "blocks": 3578,
+          "rot": 0
+        }
+      }
+    },
+    {
+      "key": "xmas-lucia",
+      "title": "Saint Lucia wearing a crown of candles",
+      "youtube": "https://youtube.com/shorts/FTnkN8SplMM",
+      "labels": {
+        "haiku": "Haiku 5.5",
+        "sonnet": "Sonnet 5.5",
+        "opus": "Opus 5.5",
+        "fable": "Fable 5.2"
+      },
+      "night": true,
+      "models": {
+        "haiku": {
+          "file": "xmas-lucia-haiku55.json",
+          "blocks": 2721,
+          "rot": 0
+        },
+        "sonnet": {
+          "file": "xmas-lucia-sonnet55.json",
+          "blocks": 3764,
+          "rot": 0
+        },
+        "opus": {
+          "file": "xmas-lucia-opus.json",
+          "blocks": 3767,
+          "rot": 0
+        },
+        "fable": {
+          "file": "xmas-lucia-fable.json",
+          "blocks": 3490,
+          "rot": 0
+        }
+      }
+    },
     {
       "key": "snowmobile",
       "title": "a snowmobile jumping over a snowdrift",
